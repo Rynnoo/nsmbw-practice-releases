@@ -60,8 +60,18 @@ index 1ccfe76..578b707 100644
  export DEBUGGER ?=
  export RETURN_TO_MENU ?=
 diff --git a/launcher/data/banner.0.dat b/launcher/data/banner.0.dat
-index 4b1086d..7880978 100644
+index 4b1086d..b8a70a9 100644
 Binary files a/launcher/data/banner.0.dat and b/launcher/data/banner.0.dat differ
+diff --git a/launcher/data/fonts/font.ttf b/launcher/data/fonts/font.ttf
+index 0b9d2bf..f95a702 100644
+Binary files a/launcher/data/fonts/font.ttf and b/launcher/data/fonts/font.ttf differ
+diff --git a/launcher/data/images/background.png b/launcher/data/images/background.png
+index ab8da52..4960d55 100644
+Binary files a/launcher/data/images/background.png and b/launcher/data/images/background.png differ
+diff --git a/launcher/data/images/pill.png b/launcher/data/images/pill.png
+new file mode 100644
+index 0000000..76efe7a
+Binary files /dev/null and b/launcher/data/images/pill.png differ
 diff --git a/launcher/hbc/apps/RynnooPracticeMod/meta.xml b/launcher/hbc/apps/RynnooPracticeMod/meta.xml
 new file mode 100644
 index 0000000..a783e12
@@ -84,10 +94,17 @@ index 0000000..a783e12
 +</app>
 diff --git a/launcher/hbc/apps/RynnooPracticeMod/readme.txt b/launcher/hbc/apps/RynnooPracticeMod/readme.txt
 new file mode 100644
-index 0000000..0ea40a9
+index 0000000..760a54b
 --- /dev/null
 +++ b/launcher/hbc/apps/RynnooPracticeMod/readme.txt
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,109 @@
++Rynnoo's Practice Mod launcher
++Starts New Super Mario Bros. Wii with the mod. Hold B while it loads for the menu (Install channel).
++Source changes: https://github.com/Rynnoo/nsmbw-practice-releases/tree/main/launcher
++Font: Noto Sans, Copyright 2012 Google Inc., SIL Open Font License 1.1 (https://openfontlicense.org).
++Built on Riivolution (GPL) and mbedTLS (Apache 2.0); Riivolution's readme follows.
++
++
 +Riivolution v1.07
 +by Aaron, tueidj, Tempus, and megazig
 +riivolution@japaneatahand.com
@@ -206,22 +223,29 @@ index 383b0f1..821e395 100644
  {
 diff --git a/launcher/include/rynnoo.h b/launcher/include/rynnoo.h
 new file mode 100644
-index 0000000..0405aa6
+index 0000000..7d70f29
 --- /dev/null
 +++ b/launcher/include/rynnoo.h
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,46 @@
 +#pragma once
 +
 +// Rynnoo's Practice Mod launcher: Riivolution that boots the disc with the
-+// mod's own XML (riivolution/RynnooPracticeMod.xml on the SD card), every
-+// option on, straight into the game on a black "Loading..." screen. Holding B
-+// while it loads shows the menu instead (Launch, Install channel).
++// mod's own XML (apps/RynnooPracticeMod/RynnooPracticeMod.xml on the SD
++// card, apart from riivolution/, which Riivolution and other mods share),
++// every option on, straight into the game behind a loading screen. Holding
++// B while it loads shows the menu instead (Launch, Install channel).
 +
 +#include <gctypes.h>
 +
 +#define RYNNOO_NAME "Rynnoo's Practice Mod"
 +#define RYNNOO_XML "RynnooPracticeMod.xml"
 +#define RYNNOO_APP_DIR "/apps/RynnooPracticeMod"
++// The launcher's XML and temporary files (the release ZIP keeps a copy of the
++// XML in riivolution/ for Riivolution itself).
++#define RYNNOO_XML_DIR RYNNOO_APP_DIR
++// riivolution/RynnooPracticeMod.xml: where the root is found before an
++// update has put the XML in RYNNOO_XML_DIR.
++#define RYNNOO_OLD_XML "/riivolution/" RYNNOO_XML
 +
 +// The channel: 00010001-RYNO (Riivolution's own is RIIV).
 +#define RYNNOO_TITLE_LOW 0x52594E4F
@@ -232,7 +256,7 @@ index 0000000..0405aa6
 +// True when this launcher runs as the installed channel.
 +bool Rynnoo_IsChannel();
 +
-+// Quiet start (source/menu.cpp): only the status line is drawn until ShowGui (an error,
++// Quiet start (source/menu.cpp): a plain loading screen until ShowGui (an error,
 +// the update prompt, or the menu); MenuHeld is B held on any controller.
 +void Rynnoo_ShowGui();
 +bool Rynnoo_MenuHeld();
@@ -241,11 +265,26 @@ index 0000000..0405aa6
 +// so it survives a crash; lines before the card is found are kept until then).
 +void Rynnoo_Log(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 +
++// Why the mod's XML did or didn't load (source/riivolution_config.cpp).
++extern char Rynnoo_XmlStatus[160];
++
 +// Online updates (source/rynnoo_update.cpp): Start checks in a thread while the disc
 +// spins up; Finish waits for it and, if a newer release is out, offers Update / Skip.
 +#include <vector>
 +void RynnooUpdate_Start(const std::vector<int>& mounted);
 +void RynnooUpdate_Finish();
+diff --git a/launcher/lib/libwiigui/libwiigui/gui_text.cpp b/launcher/lib/libwiigui/libwiigui/gui_text.cpp
+index 9d165e3..14776f1 100644
+--- a/launcher/lib/libwiigui/libwiigui/gui_text.cpp
++++ b/launcher/lib/libwiigui/libwiigui/gui_text.cpp
+@@ -333,6 +333,7 @@ void GuiText::Draw()
+ 					i = 0;
+ 					linenum++;
+ 					ch++;
++					lastSpace = lastSpaceIndex = -1;  // a wrap never goes back past a newline
+ 					continue;
+ 				}
+ 
 diff --git a/launcher/lib/libxml2/Makefile b/launcher/lib/libxml2/Makefile
 index 3bdc918..c659e6b 100644
 --- a/launcher/lib/libxml2/Makefile
@@ -779,10 +818,14 @@ index 6f5cadf..15f0122 100644
  	if (!get_certs()) {
  		ERROR("fetching certs", 0);
 diff --git a/launcher/source/launcher.cpp b/launcher/source/launcher.cpp
-index fce2f7b..5fda8a0 100644
+index fce2f7b..1ac0b3a 100644
 --- a/launcher/source/launcher.cpp
 +++ b/launcher/source/launcher.cpp
-@@ -6,7 +6,7 @@
+@@ -3,10 +3,11 @@
+ #include "wdvd.h"
+ #include "riivolution.h"
+ #include "fwrite.h"
++#include "rynnoo.h"
  #include <files.h>
  
  #include <ogc/lwp_watchdog.h>
@@ -791,7 +834,40 @@ index fce2f7b..5fda8a0 100644
  
  #include <malloc.h>
  
-@@ -591,7 +591,12 @@ LauncherStatus::Enum Launcher_Launch()
+@@ -321,24 +322,25 @@ LauncherStatus::Enum Launcher_RVL()
+ LauncherStatus::Enum Launcher_CommitRVL(bool dip)
+ {
+ 	if (dip) {
+-		File_CreateDir("/riivolution/temp");
+-		File_CreateFile("/riivolution/temp/fst");
+-		int tmpfd = File_Open("/riivolution/temp/fst", O_WRONLY | O_TRUNC);
++		// The launcher's own folder (rynnoo.h), not riivolution/.
++		File_CreateDir(RYNNOO_XML_DIR "/temp");
++		File_CreateFile(RYNNOO_XML_DIR "/temp/fst");
++		int tmpfd = File_Open(RYNNOO_XML_DIR "/temp/fst", O_WRONLY | O_TRUNC);
+ 		if (tmpfd < 0)
+ 			return LauncherStatus::IosError;
+ 		File_Write(tmpfd, RVL_GetFST(), RVL_GetFSTSize());
+ 		File_Close(tmpfd);
+ 		fstdata[1] = (u32)(RVL_GetShiftOffset(fstdata[2]) >> 2);
+-		RVL_AddPatch(RVL_AddFile("/riivolution/temp/fst"), 0, (u64)fstdata[1] << 2, fstdata[2]);
++		RVL_AddPatch(RVL_AddFile(RYNNOO_XML_DIR "/temp/fst"), 0, (u64)fstdata[1] << 2, fstdata[2]);
+ 		fstdata[2] >>= 2;
+ 		fstdata[3] = fstdata[2]; // NOTE: Not really sure why
+-		File_CreateFile("/riivolution/temp/fst.header");
+-		tmpfd = File_Open("/riivolution/temp/fst.header", O_WRONLY | O_TRUNC);
++		File_CreateFile(RYNNOO_XML_DIR "/temp/fst.header");
++		tmpfd = File_Open(RYNNOO_XML_DIR "/temp/fst.header", O_WRONLY | O_TRUNC);
+ 		if (tmpfd < 0)
+ 			return LauncherStatus::IosError;
+ 		File_Write(tmpfd, fstdata, 0x40);
+ 		File_Close(tmpfd);
+-		RVL_AddPatch(RVL_AddFile("/riivolution/temp/fst.header"), 0, 0x420, 0x40);
++		RVL_AddPatch(RVL_AddFile(RYNNOO_XML_DIR "/temp/fst.header"), 0, 0x420, 0x40);
+ 	} else {
+ 		int difference = RVL_GetFSTSize() - fstdata[2];
+ 		if (difference > 0) {
+@@ -591,7 +593,12 @@ LauncherStatus::Enum Launcher_Launch()
  		ICFlashInvalidate();
  
  		SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
@@ -805,8 +881,26 @@ index fce2f7b..5fda8a0 100644
  	}
  
  	// We shouldn't get to here
+diff --git a/launcher/source/main.cpp b/launcher/source/main.cpp
+index a0a27a5..b580e23 100644
+--- a/launcher/source/main.cpp
++++ b/launcher/source/main.cpp
+@@ -15,10 +15,13 @@
+ #include "filelist.h"
+ 
+ #include "init.h"
++#include "rynnoo.h"
+ 
+ int main(int argc, char *argv[])
+ {
++	Rynnoo_Log("start");  // (log times are ms from here)
+ 	Initialise();
++	Rynnoo_Log("ios ready");
+ 
+ #if 0
+ // TODO: Clean this up
 diff --git a/launcher/source/menu.cpp b/launcher/source/menu.cpp
-index 29644eb..1b586c4 100644
+index 29644eb..9972e35 100644
 --- a/launcher/source/menu.cpp
 +++ b/launcher/source/menu.cpp
 @@ -19,6 +19,7 @@
@@ -817,7 +911,21 @@ index 29644eb..1b586c4 100644
  
  GuiTrigger Trigger[Triggers::Down + 1];
  
-@@ -41,6 +42,23 @@ extern "C" {
+@@ -29,6 +30,7 @@ GuiSound* Music;
+ GuiWindow* Window;
+ GuiText* Title;
+ GuiText* Subtitle;
++static GuiText* LoadingText;
+ 
+ extern "C" {
+ 	extern u8 background_png[];
+@@ -36,11 +38,29 @@ extern "C" {
+ 	extern u8 exit_over_png[];
+ 	extern u8 settings_over_png[];
+ 	extern u8 uninstall_over_png[];
++	extern u8 pill_png[];
+ }
+ 
  static lwp_t guithread = LWP_THREAD_NULL;
  static volatile bool guiHalt = true;
  static volatile int exitRequested = 0;
@@ -841,14 +949,15 @@ index 29644eb..1b586c4 100644
  
  void ExitApp()
  {
-@@ -80,10 +98,13 @@ static void* UpdateGUI(void* arg)
+@@ -80,10 +100,14 @@ static void* UpdateGUI(void* arg)
  			LWP_SuspendThread(guithread);
  		else {
  			UpdatePads();
 -			Window->Draw();
-+			if (guiQuiet)
-+				Subtitle->Draw();  // black screen, status line only
-+			else
++			if (guiQuiet) {
++				Background->Draw();  // loading screen: the sky and cloud, nothing else
++				LoadingText->Draw();
++			} else
 +				Window->Draw();
  
  			for (i = 3; i >= 0; i--) {
@@ -857,8 +966,123 @@ index 29644eb..1b586c4 100644
  					Menu_DrawImg(userInput[i].wpad->ir.x - 48, userInput[i].wpad->ir.y - 48, 96, 96, Pointers[i]->GetImage(), userInput[i].wpad->ir.angle, 1, 1, 255);
  				DoRumble(i);
  			}
+@@ -126,17 +150,24 @@ void MainMenu(Menus::Enum menu)
+ 	Window->SetFocus(true);
+ 	Window->Append(Background);
+ 
+-	Title = new GuiText(RIIVOLUTION_TITLE, 32, (GXColor){255, 255, 255, 255});
++	// Layout (scripts/build_ui.py keeps the cloud clear of it): title and status lines
++	// top left, the button column under them.
++	Title = new GuiText(RIIVOLUTION_TITLE, 30, (GXColor){255, 255, 255, 255});
+ 	Title->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+-	Title->SetPosition(56, 32);
+-	// TODO: Title->SetItalic(true);
++	Title->SetPosition(48, 36);
+ 	Window->Append(Title);
+ 
+-	Subtitle = new GuiText("Loading...", 18, (GXColor){255, 255, 255, 255});
++	Subtitle = new GuiText("Loading...", 18, (GXColor){225, 233, 255, 255});
+ 	Subtitle->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+-	Subtitle->SetPosition(74, 78);
++	Subtitle->SetPosition(50, 84);
++	Subtitle->SetWrap(true, 470);  // (wraps by character count, so under the 550 px it has)
+ 	Window->Append(Subtitle);
+ 
++	LoadingText = new GuiText("Loading...", 22, (GXColor){255, 255, 255, 255});
++	LoadingText->SetParent(Window);
++	LoadingText->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
++	LoadingText->SetPosition(48, 400);
++
+ 	Trigger[Triggers::Select].SetSimpleTrigger(-1, WPAD_BUTTON_A | WPAD_CLASSIC_BUTTON_A, PAD_BUTTON_A);
+ 	Trigger[Triggers::Back].SetButtonOnlyTrigger(-1, WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B, PAD_BUTTON_B);
+ 	Trigger[Triggers::Home].SetButtonOnlyTrigger(-1, WPAD_BUTTON_HOME | WPAD_CLASSIC_BUTTON_HOME | WPAD_GUITAR_HERO_3_BUTTON_ORANGE, PAD_BUTTON_START);
+@@ -202,16 +233,19 @@ void MainMenu(Menus::Enum menu)
+ 	delete Pointers[3];
+ }
+ 
++// One look for every button: white text on the sky, a white pill with blue text when selected.
+ GuiImageData* ButtonList::ImageData[4];
+ 
+ void ButtonList::InitImageData()
+ {
+-	ImageData[LaunchImage] = new GuiImageData(launch_over_png);
+-	ImageData[SettingsImage] = new GuiImageData(settings_over_png);
+-	ImageData[UninstallImage] = new GuiImageData(uninstall_over_png);
+-	ImageData[ExitImage] = new GuiImageData(exit_over_png);
++	ImageData[0] = new GuiImageData(pill_png);
+ }
+ 
++#define BUTTON_W 232
++#define BUTTON_H 40
++#define BUTTON_TOP 176
++#define BUTTON_STEP 52
++
+ ButtonList::ButtonList(GuiWindow* window, int items)
+ {
+ 	Window = window;
+@@ -223,38 +257,31 @@ ButtonList::ButtonList(GuiWindow* window, int items)
+ 	Images = new GuiImage*[Count];
+ 
+ 	for (int i = 0; i < Count; i++) {
+-		Text[i] = new GuiText("", 24, (GXColor){0, 0, 0, 255});
+-		TextOver[i] = new GuiText("", 24, (GXColor){128, 0, 0, 255});
++		Text[i] = new GuiText("", 22, (GXColor){255, 255, 255, 255});
++		TextOver[i] = new GuiText("", 22, (GXColor){30, 70, 160, 255});
+ 		Text[i]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+-		Text[i]->SetPosition(0, 0);
++		Text[i]->SetPosition(18, 7);
+ 		TextOver[i]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+-		TextOver[i]->SetPosition(0, 0);
+-		Buttons[i] = new GuiButton(128, 24);
++		TextOver[i]->SetPosition(18, 7);
++		Images[i] = new GuiImage(ImageData[0]);
++		Images[i]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
++		Images[i]->SetPosition(0, 0);
++		Buttons[i] = new GuiButton(BUTTON_W, BUTTON_H);
+ 		Buttons[i]->SetLabel(Text[i]);
+ 		Buttons[i]->SetLabelOver(TextOver[i]);
++		Buttons[i]->SetImageOver(Images[i]);
+ 		Buttons[i]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+ 		Buttons[i]->SetTrigger(&Trigger[Triggers::Select]);
+ 		Buttons[i]->SetRumble(true);
+-		Buttons[i]->SetEffectGrow();
+-		Buttons[i]->SetPosition(536, 192 + (18 + 32) * (3 - i)); // First button is at the bottom
++		Buttons[i]->SetPosition(40, BUTTON_TOP + BUTTON_STEP * (Count - 1 - i)); // First button is at the bottom
+ 		Window->Append(Buttons[i]);
+-
+-		Images[i] = NULL;
+ 	}
+ }
+ 
+ void ButtonList::SetButton(int index, const char* text, int imageindex)
+ {
+-	if (Images[index])
+-		delete Images[index];
+-
+ 	Text[index]->SetText(text);
+ 	TextOver[index]->SetText(text);
+-
+-	Images[index] = new GuiImage(ImageData[imageindex]);
+-	Images[index]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+-	Images[index]->SetPosition(536, 192 + (18 + 32) * (3 - index));
+-	Window->Append(Images[index]);
+ }
+ 
+ int ButtonList::Pressed()
+@@ -281,10 +308,7 @@ ButtonList::~ButtonList()
+ 		delete Buttons[i];
+ 		delete Text[i];
+ 		delete TextOver[i];
+-		if (Images[i]) {
+-			Window->Remove(Images[i]);
+-			delete Images[i];
+-		}
++		delete Images[i];
+ 	}
+ 	delete[] Buttons;
+ 	delete[] Images;
 diff --git a/launcher/source/menu_main.cpp b/launcher/source/menu_main.cpp
-index ca37238..f9f9fbb 100644
+index ca37238..c6c10e6 100644
 --- a/launcher/source/menu_main.cpp
 +++ b/launcher/source/menu_main.cpp
 @@ -4,6 +4,7 @@
@@ -869,24 +1093,27 @@ index ca37238..f9f9fbb 100644
  
  #include <unistd.h>
  #include <files.h>
-@@ -365,6 +366,7 @@ Menus::Enum MenuMount()
+@@ -365,7 +366,8 @@ Menus::Enum MenuMount()
  	Launcher_ScrubPlaytimeEntry();
  
  	while (!Mounted.size()) {
+-		HaltGui(); Subtitle->SetText("Insert SD/USB..."); ResumeGui();
 +		Rynnoo_ShowGui();
- 		HaltGui(); Subtitle->SetText("Insert SD/USB..."); ResumeGui();
++		HaltGui(); Subtitle->SetText("Insert the SD card with the mod on it."); ResumeGui();
  		MENUINIT_CHECKBUTTONS();
  		Haxx_Mount(&Mounted);
-@@ -375,6 +377,8 @@ Menus::Enum MenuMount()
+ 	}
+@@ -375,16 +377,22 @@ Menus::Enum MenuMount()
  
  	do {
  		if (RVL_Initialize() < 0 || (status = Launcher_Init()) == LauncherStatus::IosError) {
+-			HaltGui(); Subtitle->SetText("IOS Error!"); ResumeGui();
 +			Rynnoo_Log("IOS error");
 +			Rynnoo_ShowGui();
- 			HaltGui(); Subtitle->SetText("IOS Error!"); ResumeGui();
++			HaltGui(); Subtitle->SetText("Couldn't start Riivolution's IOS. Restart the Wii and try again."); ResumeGui();
  			status = LauncherStatus::IosError;
  		}
-@@ -382,9 +386,13 @@ Menus::Enum MenuMount()
+ 
  		MENUINIT_CHECKBUTTONS();
  	} while (status != LauncherStatus::OK);
  
@@ -900,7 +1127,7 @@ index ca37238..f9f9fbb 100644
  Menus::Enum MenuInit()
  {
  	HaltGui();
-@@ -399,13 +407,23 @@ Menus::Enum MenuInit()
+@@ -399,14 +407,24 @@ Menus::Enum MenuInit()
  	LauncherStatus::Enum status = LauncherStatus::NoDisc;
  	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  
@@ -916,18 +1143,22 @@ index ca37238..f9f9fbb 100644
 +			ShowMenu = true;
  		switch (status) {
  			case LauncherStatus::NoDisc:
+-				HaltGui(); Subtitle->SetText("Insert Disc..."); ResumeGui();
 +				Rynnoo_ShowGui();
- 				HaltGui(); Subtitle->SetText("Insert Disc..."); ResumeGui();
++				HaltGui(); Subtitle->SetText("Insert the New Super Mario Bros. Wii disc."); ResumeGui();
  				break;
  			case LauncherStatus::ReadError:
+-				HaltGui(); Subtitle->SetText("Disc Read Error!"); ResumeGui();
 +				Rynnoo_ShowGui();
- 				HaltGui(); Subtitle->SetText("Disc Read Error!"); ResumeGui();
++				HaltGui(); Subtitle->SetText("Couldn't read the disc. Trying again..."); ResumeGui();
  				sleep(3); // TODO: Repeatedly MENUINIT_CHECKBUTTONS during this sleep
  				HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
-@@ -418,6 +436,12 @@ Menus::Enum MenuInit()
+ 				break;
+@@ -417,7 +435,12 @@ Menus::Enum MenuInit()
+ 		MENUINIT_CHECKBUTTONS();
  	} while (status != LauncherStatus::OK);
  
- 	HaltGui(); Title->SetText(Launcher_GetGameName()); ResumeGui();
+-	HaltGui(); Title->SetText(Launcher_GetGameName()); ResumeGui();
 +	Rynnoo_Log("disc %.6s", (const char*)MEM_BASE);
 +
 +	// Before the XML is read: an update replaces it.
@@ -937,7 +1168,7 @@ index ca37238..f9f9fbb 100644
  
  	vector<RiiDisc> discs;
  	for (vector<int>::iterator mount = Mounted.begin(); mount != Mounted.end(); mount++) {
-@@ -435,11 +459,32 @@ Menus::Enum MenuInit()
+@@ -435,10 +458,32 @@ Menus::Enum MenuInit()
  			Mounted.push_back(*tomount);
  	}
  	Disc = CombineDiscs(&discs);
@@ -952,7 +1183,9 @@ index ca37238..f9f9fbb 100644
 +	if (!Disc.Sections.size()) {
 +		// (or the disc is not New Super Mario Bros. Wii: the XML is for SMN only)
 +		Rynnoo_ShowGui();
-+		HaltGui(); Subtitle->SetText("Mod not found: riivolution/" RYNNOO_XML " on SD"); ResumeGui();
++		char text[200];
++		snprintf(text, sizeof(text), "The mod didn't load: %s.\nExtract the release ZIP to the root of the SD card.", Rynnoo_XmlStatus);
++		HaltGui(); Subtitle->SetText(text); ResumeGui();
 +		while (true) {
 +			MENUINIT_CHECKBUTTONS();
 +			usleep(THREAD_SLEEP * 1000);
@@ -960,21 +1193,49 @@ index ca37238..f9f9fbb 100644
 +	}
  
  	Launcher_RVL();
- 	HaltGui(); Title->SetText(Launcher_GetGameNameWide()); ResumeGui();
- 
+-	HaltGui(); Title->SetText(Launcher_GetGameNameWide()); ResumeGui();
++
 +	// Straight into the game unless B was held.
 +	if (!ShowMenu && !Rynnoo_MenuHeld())
 +		return Menus::Launch;
 +	ShowMenu = true;
 +	Rynnoo_ShowGui();
-+
+ 
  #if 0
  	// TODO: Put this somewhere sensible, make auto-launching happen without showing the GUI
- 	int fd = File_Open("/mnt/isfs/title/00010001/52494956/data/disc.sys", O_RDONLY);
-@@ -493,8 +538,8 @@ static void PreparePages()
- 	}
+@@ -464,37 +509,8 @@ Menus::Enum MenuInit()
+ 	return Menus::Main;
  }
  
+-#define PAGENUM(page, pagenum) { \
+-	char num[0x10]; sprintf(num, "%d", pagenum); \
+-	page.Name = section->Name + " [" + num + "]"; \
+-}
+-
+-static void PreparePages()
+-{
+-	Pages.clear();
+-	for (vector<RiiSection>::iterator section = Disc.Sections.begin(); section != Disc.Sections.end(); section++) {
+-		Page page;
+-		int pagenum = 1;
+-		for (vector<RiiOption>::iterator option = section->Options.begin(); option != section->Options.end(); option++) {
+-			if (page.Options.size() == OPTIONS_PER_PAGE) {
+-				PAGENUM(page, pagenum++);
+-				Pages.push_back(page);
+-				page = Page();
+-			}
+-
+-			page.Options.push_back(&*option);
+-		}
+-
+-		if (pagenum > 1) {
+-			PAGENUM(page, pagenum);
+-		} else
+-			page.Name = section->Name;
+-		Pages.push_back(page);
+-	}
+-}
+-
 -#define BANNER_TICKET_PATH "/ticket/00010001/52494956.tik"
 -#define BANNER_CONTENT_PATH "/title/00010001/52494956"
 +#define BANNER_TICKET_PATH RYNNOO_TICKET_PATH
@@ -982,16 +1243,46 @@ index ca37238..f9f9fbb 100644
  
  Menus::Enum MenuMain()
  {
-@@ -513,7 +558,7 @@ Menus::Enum MenuMain()
+@@ -506,31 +522,24 @@ Menus::Enum MenuMain()
+ 		ISFS_Close(fd);
+ 	}
+ 
++	// (no option pages: the mod's one option is always on)
+ 	HaltGui();
+-	Title->SetText(Launcher_GetGameNameWide());
++	Subtitle->SetText(Launcher_GetGameNameWide());
+ 	ButtonList buttons(Window, 3);
+ 	buttons.SetButton(0, "Exit", ButtonList::ExitImage);
  	buttons.GetButton(0)->SetTrigger(&Trigger[Triggers::Home]);
- 	buttons.SetButton(1, "Launch", ButtonList::LaunchImage);
- 	buttons.GetButton(1)->SetState(STATE_SELECTED, 0);
+-	buttons.SetButton(1, "Launch", ButtonList::LaunchImage);
+-	buttons.GetButton(1)->SetState(STATE_SELECTED, 0);
 -	buttons.SetButton(2, installed ? "Remove" : "Install", ButtonList::UninstallImage);
-+	buttons.SetButton(2, installed ? "Remove channel" : "Install channel", ButtonList::UninstallImage);
+-	ResumeGui();
+-
+-	PreparePages();
+-
+-	HaltGui();
+-	PageViewer viewer;
++	buttons.SetButton(2, "Play", ButtonList::LaunchImage);
++	buttons.GetButton(2)->SetState(STATE_SELECTED, 0);
++	buttons.SetButton(1, installed ? "Remove channel" : "Install channel", ButtonList::UninstallImage);
  	ResumeGui();
  
- 	PreparePages();
-@@ -585,6 +630,7 @@ Menus::Enum MenuUninstall()
+ 	while (true) {
+-		viewer.Update();
+-
+ 		switch (buttons.Pressed()) {
+ 			case 0:
+ 				return Menus::Exit;
+-			case 1:
+-				return Menus::Launch;
+ 			case 2:
++				return Menus::Launch;
++			case 1:
+ 				if (installed)
+ 					return Menus::Uninstall;
+ 				else
+@@ -585,6 +594,7 @@ Menus::Enum MenuUninstall()
  
  Menus::Enum MenuLaunch()
  {
@@ -999,7 +1290,7 @@ index ca37238..f9f9fbb 100644
  	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  
  	usleep(1000);
-@@ -592,7 +638,7 @@ Menus::Enum MenuLaunch()
+@@ -592,7 +602,7 @@ Menus::Enum MenuLaunch()
  
  	ShutoffRumble();
  
@@ -1009,7 +1300,7 @@ index ca37238..f9f9fbb 100644
  	RVL_Patch(&Disc);
  
 diff --git a/launcher/source/riivolution_config.cpp b/launcher/source/riivolution_config.cpp
-index d5006c6..3824c8b 100644
+index d5006c6..07dba6d 100644
 --- a/launcher/source/riivolution_config.cpp
 +++ b/launcher/source/riivolution_config.cpp
 @@ -1,5 +1,6 @@
@@ -1019,22 +1310,109 @@ index d5006c6..3824c8b 100644
  
  using std::string;
  using std::vector;
-@@ -578,7 +579,8 @@ void ParseXMLs(const char* rootpath, const char* rootfs, int fs, vector<RiiDisc>
+@@ -10,6 +11,7 @@ using std::map;
+ #include <unistd.h>
+ #include <fcntl.h>
+ #include <malloc.h>
++#include <stdarg.h>
+ #include <files.h>
+ 
+ #ifdef DEBUGGER
+@@ -149,12 +151,9 @@ bool ParseXMLs(int mnt, vector<RiiDisc>* discs)
+ 	if (File_GetMountPoint(mnt, mountpoint, sizeof(mountpoint)) >= 0) {
+ 		char mountpath[MAXPATHLEN];
+ 
++		// The launcher's own folder (rynnoo.h), not riivolution/.
+ 		strcpy(mountpath, mountpoint);
+-		strcat(mountpath, RIIVOLUTION_PATH);
+-		ParseXMLs(mountpath, mountpoint, mnt, discs);
+-
+-		strcpy(mountpath, mountpoint);
+-		strcat(mountpath, RIIVOLUTION_PATH2);
++		strcat(mountpath, RYNNOO_XML_DIR);
+ 		ParseXMLs(mountpath, mountpoint, mnt, discs);
+ 	} else
+ 		return false;
+@@ -568,34 +567,68 @@ RiiDisc CombineDiscs(vector<RiiDisc>* discs)
+ 	return ret;
+ }
+ 
++// Why the mod wasn't loaded, for the "Mod not found" screen: the best result over every folder.
++char Rynnoo_XmlStatus[160] = "no riivolution folder on the SD card";
++static int XmlStatusRank;
++
++static void XmlStatus(int rank, const char* fmt, ...)
++{
++	if (rank < XmlStatusRank)
++		return;
++	XmlStatusRank = rank;
++	va_list args;
++	va_start(args, fmt);
++	vsnprintf(Rynnoo_XmlStatus, sizeof(Rynnoo_XmlStatus), fmt, args);
++	va_end(args);
++	Rynnoo_Log("xml: %s", Rynnoo_XmlStatus);
++}
++
+ void ParseXMLs(const char* rootpath, const char* rootfs, int fs, vector<RiiDisc>* discs)
+ {
+ 	int dir = File_OpenDir(rootpath);
+-	if (dir < 0)
++	if (dir < 0) {
++		Rynnoo_Log("xml: no folder %s", rootpath);
+ 		return;
++	}
+ 
+ 	char filename[MAXPATHLEN];
  	char path[MAXPATHLEN];
++	char others[64] = "";
++	int files = 0;
  	Stats st;
  	while (!File_NextDir(dir, filename, &st)) {
 -		if (!(st.Mode & S_IFDIR) && strlen(filename) > 4 && !strcasecmp(filename + strlen(filename) - 4, ".xml")) {
++		files++;
 +		// The mod's XML only (rynnoo.h): other mods' are Riivolution's to load.
 +		if (!(st.Mode & S_IFDIR) && !strcasecmp(filename, RYNNOO_XML)) {
  			strcpy(path, rootpath);
  			strcat(path, "/");
  			strcat(path, filename);
+ 
+ 			int fd = File_Open(path, O_RDONLY);
+-			if (fd < 0)
++			if (fd < 0) {
++				XmlStatus(3, "%s won't open (%d)", path, fd);
+ 				continue;
++			}
+ 			char* xmldata = (char*)memalign(0x20, ROUND_UP(st.Size, 0x20));
+-			if (!xmldata)
++			if (!xmldata) {
++				File_Close(fd);
++				XmlStatus(3, "out of memory for %s", path);
+ 				continue;
++			}
+ 			int read = File_Read(fd, xmldata, st.Size);
+ 			File_Close(fd);
+-			ParseXML(xmldata, read, discs, rootpath, rootfs, fs);
++			if (ParseXML(xmldata, read, discs, rootpath, rootfs, fs))
++				XmlStatus(5, "%s loaded", path);
++			else
++				XmlStatus(4, "%s read (%d of %d bytes) but not for this disc, or damaged", path, read, (int)st.Size);
+ 			free(xmldata);
++		} else if (!(st.Mode & S_IFDIR) && strlen(others) + strlen(filename) + 2 < sizeof(others)) {
++			strcat(others, others[0] ? ", " : "");
++			strcat(others, filename);
+ 		}
+ 	}
+ 	File_CloseDir(dir);
++	XmlStatus(2, "%s has no " RYNNOO_XML " (%d entries%s%s)", rootpath, files, others[0] ? ": " : "", others);
+ }
+ 
+ struct RiiConfig { string ID; int Default; };
 diff --git a/launcher/source/rynnoo_update.cpp b/launcher/source/rynnoo_update.cpp
 new file mode 100644
-index 0000000..b9ab7eb
+index 0000000..1d7381d
 --- /dev/null
 +++ b/launcher/source/rynnoo_update.cpp
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,224 @@
 +// Online updates: the check runs in a thread while the disc spins up; if a newer release
 +// is out, the player picks Update or Skip before the mod's XML is read.
 +#include "menu.h"
@@ -1049,6 +1427,7 @@ index 0000000..b9ab7eb
 +#include <string.h>
 +#include <unistd.h>
 +#include <ogc/lwp.h>
++#include <ogc/lwp_watchdog.h>
 +#include <sys/param.h>  // MAXPATHLEN
 +
 +#include <vector>
@@ -1113,13 +1492,20 @@ index 0000000..b9ab7eb
 +static lwp_t Thread = LWP_THREAD_NULL;
 +static u8 Stack[0x10000] ATTRIBUTE_ALIGN(32);
 +
++static u32 NetMs, CheckMs;  // for the log (the thread doesn't write files)
++
 +static void* CheckThread(void*)
 +{
++	u64 t0 = gettime();
 +	char installed[32];
 +	update_installed_version(&RiivFS, Root, installed, sizeof(installed));
-+	Result = update_net_init() < 0 ? -1 : update_check(installed, &Info, Error, sizeof(Error));
++	Result = update_net_init();
++	NetMs = ticks_to_millisecs(gettime() - t0);
++	if (Result >= 0)
++		Result = update_check(installed, &Info, Error, sizeof(Error));
 +	if (Result <= 0)
 +		update_net_deinit();
++	CheckMs = ticks_to_millisecs(gettime() - t0);
 +	Done = true;
 +	return NULL;
 +}
@@ -1132,10 +1518,15 @@ index 0000000..b9ab7eb
 +		Stats st;
 +		if (File_GetMountPoint(*mount, mountpoint, sizeof(mountpoint)) < 0)
 +			continue;
-+		snprintf(path, sizeof(path), "%s/riivolution/" RYNNOO_XML, mountpoint);
-+		if (!Root[0] || !File_Stat(path, &st))
++		snprintf(path, sizeof(path), "%s" RYNNOO_XML_DIR "/" RYNNOO_XML, mountpoint);
++		bool found = !File_Stat(path, &st);
++		if (!found) {
++			snprintf(path, sizeof(path), "%s" RYNNOO_OLD_XML, mountpoint);
++			found = !File_Stat(path, &st);
++		}
++		if (!Root[0] || found)
 +			snprintf(Root, sizeof(Root), "%s/", mountpoint);
-+		if (!File_Stat(path, &st))
++		if (found)
 +			break;
 +	}
 +	if (!Root[0])
@@ -1157,7 +1548,11 @@ index 0000000..b9ab7eb
 +
 +void Rynnoo_Log(const char* fmt, ...)
 +{
-+	if (LogLength < (int)sizeof(LogText) - 2) {
++	static u64 start;
++	if (!start)
++		start = gettime();
++	if (LogLength < (int)sizeof(LogText) - 16) {
++		LogLength += sprintf(LogText + LogLength, "%6u ", (u32)ticks_to_millisecs(gettime() - start));
 +		va_list args;
 +		va_start(args, fmt);
 +		int n = vsnprintf(LogText + LogLength, sizeof(LogText) - 1 - LogLength, fmt, args);
@@ -1204,7 +1599,7 @@ index 0000000..b9ab7eb
 +	}
 +	LWP_JoinThread(Thread, NULL);
 +	Thread = LWP_THREAD_NULL;
-+	Rynnoo_Log("update check %d %s", Result, Result < 0 ? Error : Result ? Info.version : "");
++	Rynnoo_Log("update check %d %s (network %u ms, total %u ms)", Result, Result < 0 ? Error : Result ? Info.version : "", NetMs, CheckMs);
 +	if (Result <= 0)
 +		return;  // up to date, or offline: say nothing
 +
