@@ -1,6 +1,6 @@
 rynnoo-update 1
-version V3.2.13
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.13/Rynnoo-Practice-Mod-V3.2.13.zip
+version V3.2.14
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.14/Rynnoo-Practice-Mod-V3.2.14.zip
 size 3409707
-sha256 52f7fe27e8ac5649c0ebb2937eb5fae512f6cbb0eeaa05608bf6214560730f70
-sig 304502206a0a1bbf3032a60d84735ae40903a8b5e1f608708bfb25e41a536d9f5d48d816022100b22e26c4d9ee323fcf80038d21785b0e05cb18b21021e1e80352510f89b4f7bf
+sha256 0fd06737665a174ddadb226062b28dbf170cedcb6a8fe4807bb4e0960730cd71
+sig 304402207fae9006613ffb813f4c858691868da12cb6da4ff440e6a2457a1c9ca3489c0202203daf3a50d84f491bacf4a01b618f5eb6553d89fe651247669bc4ecd00a317872
