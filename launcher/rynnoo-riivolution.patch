@@ -223,10 +223,10 @@ index 383b0f1..821e395 100644
  {
 diff --git a/launcher/include/rynnoo.h b/launcher/include/rynnoo.h
 new file mode 100644
-index 0000000..7d70f29
+index 0000000..c559028
 --- /dev/null
 +++ b/launcher/include/rynnoo.h
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,50 @@
 +#pragma once
 +
 +// Rynnoo's Practice Mod launcher: Riivolution that boots the disc with the
@@ -255,6 +255,10 @@ index 0000000..7d70f29
 +
 +// True when this launcher runs as the installed channel.
 +bool Rynnoo_IsChannel();
++// Run from the Homebrew Channel with the channel installed from another
++// release: the channel keeps the launcher and banner it was installed with,
++// so this one puts its own in (InstallChannel) without the B menu.
++bool Rynnoo_ChannelOutdated();
 +
 +// Quiet start (source/menu.cpp): a plain loading screen until ShowGui (an error,
 +// the update prompt, or the menu); MenuHeld is B held on any controller.
@@ -765,7 +769,7 @@ index 8535457..38f774e 100644
  
  	IRQ_Request(IRQ_MEM3, (raw_irq_handler_t)fix_mem_hdlr, NULL);
 diff --git a/launcher/source/installer.cpp b/launcher/source/installer.cpp
-index 6f5cadf..15f0122 100644
+index 6f5cadf..5b22d16 100644
 --- a/launcher/source/installer.cpp
 +++ b/launcher/source/installer.cpp
 @@ -12,6 +12,7 @@
@@ -785,7 +789,7 @@ index 6f5cadf..15f0122 100644
  		sha1 hash; SHA1((u8*)meta, size, hash);
  
  		if (hash[0] == 0)
-@@ -418,12 +419,18 @@ static u8* ReadChannelData(int index, u32* size)
+@@ -418,12 +419,52 @@ static u8* ReadChannelData(int index, u32* size)
  	if (index < 2 && is_wiiu)
  		return CopyChannelData(banner_vwii_dat, banner_vwii_dat_size, size);
  
@@ -802,10 +806,44 @@ index 6f5cadf..15f0122 100644
 +	return ES_GetTitleID(&titleid) >= 0 && titleid == RYNNOO_TITLE_ID;
 +}
 +
++bool Rynnoo_ChannelOutdated()
++{
++	if (Rynnoo_IsChannel())
++		return false;
++	int fd = ISFS_Open(RYNNOO_CONTENT_PATH "/content/title.tmd", ISFS_OPEN_READ);
++	if (fd < 0)
++		return false;  // not installed
++	static u8 data[MAX_SIGNED_TMD_SIZE] ATTRIBUTE_ALIGN(32);
++	int len = ISFS_Read(fd, data, sizeof(data));
++	ISFS_Close(fd);
++	if (len < 0x1e4) {
++		Rynnoo_Log("channel tmd read %d", len);
++		return false;
++	}
++	const tmd* installed = (const tmd*)SIGNATURE_PAYLOAD((signed_blob*)data);
++	int count = is_wiiu ? 3 : 2;
++	if (installed->num_contents != count)
++		return true;
++	for (int i = 0; i < count; i++) {
++		u32 size;
++		u8* content = ReadChannelData(i, &size);
++		if (!content)
++			return false;  // (nothing to install either)
++		u8 hash[20];
++		SHA1(content, size, hash);
++		free(content);
++		if (installed->contents[i].size != size || memcmp(hash, installed->contents[i].hash, sizeof(hash))) {
++			Rynnoo_Log("channel content %d differs", i);
++			return true;
++		}
++	}
++	return false;
++}
++
  const u8 commonkey[0x10] = { 0xeb, 0xe4, 0x2a, 0x22, 0x5e, 0x85, 0x93, 0xe4, 0x48, 0xd9, 0xc5, 0x45, 0x73, 0x81, 0xaa, 0xf7 };
  
  static void GetTitleKey(const signed_blob *s_tik, u8 *key)
-@@ -454,6 +461,11 @@ int InstallChannel()
+@@ -454,6 +495,11 @@ int InstallChannel()
  	memcpy(ticket, banner_tik_dat, banner_tik_dat_size);
  	tmd* metatmd = (tmd*)SIGNATURE_PAYLOAD(meta);
  	tik* metatik = (tik*)SIGNATURE_PAYLOAD(ticket);
@@ -1082,7 +1120,7 @@ index 29644eb..9972e35 100644
  	delete[] Buttons;
  	delete[] Images;
 diff --git a/launcher/source/menu_main.cpp b/launcher/source/menu_main.cpp
-index ca37238..c6c10e6 100644
+index ca37238..1d15b28 100644
 --- a/launcher/source/menu_main.cpp
 +++ b/launcher/source/menu_main.cpp
 @@ -4,6 +4,7 @@
@@ -1154,7 +1192,7 @@ index ca37238..c6c10e6 100644
  				sleep(3); // TODO: Repeatedly MENUINIT_CHECKBUTTONS during this sleep
  				HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  				break;
-@@ -417,7 +435,12 @@ Menus::Enum MenuInit()
+@@ -417,7 +435,22 @@ Menus::Enum MenuInit()
  		MENUINIT_CHECKBUTTONS();
  	} while (status != LauncherStatus::OK);
  
@@ -1165,10 +1203,20 @@ index ca37238..c6c10e6 100644
 +	RynnooUpdate_Finish();
 +	if (Rynnoo_MenuHeld())
 +		ShowMenu = true;
++
++	if (Rynnoo_ChannelOutdated()) {
++		Rynnoo_ShowGui();
++		HaltGui(); Subtitle->SetText("Updating the channel..."); ResumeGui();
++		int ret = InstallChannel();
++		Rynnoo_Log("channel update %d", ret);
++		HaltGui(); Subtitle->SetText(ret < 0 ? "Couldn't update the channel." : "Channel updated."); ResumeGui();
++		sleep(2);
++		HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
++	}
  
  	vector<RiiDisc> discs;
  	for (vector<int>::iterator mount = Mounted.begin(); mount != Mounted.end(); mount++) {
-@@ -435,10 +458,32 @@ Menus::Enum MenuInit()
+@@ -435,10 +468,32 @@ Menus::Enum MenuInit()
  			Mounted.push_back(*tomount);
  	}
  	Disc = CombineDiscs(&discs);
@@ -1203,7 +1251,7 @@ index ca37238..c6c10e6 100644
  
  #if 0
  	// TODO: Put this somewhere sensible, make auto-launching happen without showing the GUI
-@@ -464,37 +509,8 @@ Menus::Enum MenuInit()
+@@ -464,37 +519,8 @@ Menus::Enum MenuInit()
  	return Menus::Main;
  }
  
@@ -1243,7 +1291,7 @@ index ca37238..c6c10e6 100644
  
  Menus::Enum MenuMain()
  {
-@@ -506,31 +522,24 @@ Menus::Enum MenuMain()
+@@ -506,31 +532,24 @@ Menus::Enum MenuMain()
  		ISFS_Close(fd);
  	}
  
@@ -1282,7 +1330,7 @@ index ca37238..c6c10e6 100644
  				if (installed)
  					return Menus::Uninstall;
  				else
-@@ -585,6 +594,7 @@ Menus::Enum MenuUninstall()
+@@ -585,6 +604,7 @@ Menus::Enum MenuUninstall()
  
  Menus::Enum MenuLaunch()
  {
@@ -1290,7 +1338,7 @@ index ca37238..c6c10e6 100644
  	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  
  	usleep(1000);
-@@ -592,7 +602,7 @@ Menus::Enum MenuLaunch()
+@@ -592,7 +612,7 @@ Menus::Enum MenuLaunch()
  
  	ShutoffRumble();
  
