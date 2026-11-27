@@ -289,6 +289,41 @@ index 9d165e3..14776f1 100644
  					continue;
  				}
  
+diff --git a/launcher/lib/libwiigui/video.cpp b/launcher/lib/libwiigui/video.cpp
+index 7466ac2..f65ac0b 100644
+--- a/launcher/lib/libwiigui/video.cpp
++++ b/launcher/lib/libwiigui/video.cpp
+@@ -7,6 +7,7 @@
+  ***************************************************************************/
+ 
+ #include <gccore.h>
++#include <malloc.h>
+ #include <ogcsys.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -21,7 +22,9 @@
+ static unsigned int *xfb[2] = { NULL, NULL }; // Double buffered
+ static int whichfb = 0; // Switch
+ static GXRModeObj *vmode; // Menu video mode
+-static unsigned char gp_fifo[DEFAULT_FIFO_SIZE] ATTRIBUTE_ALIGN (32);
++// On the heap: dollz3 only keeps the compressed boot.elf loading high (where the
++// Homebrew Channel accepts it) while the BSS stays small.
++static unsigned char *gp_fifo;
+ static Mtx GXmodelView2D;
+ int screenheight;
+ int screenwidth;
+@@ -142,8 +145,9 @@ InitVideo ()
+ 
+ 	// Initialize GX
+ 	GXColor background = { 0, 0, 0, 0xff };
+-	memset (&gp_fifo, 0, DEFAULT_FIFO_SIZE);
+-	GX_Init (&gp_fifo, DEFAULT_FIFO_SIZE);
++	gp_fifo = (unsigned char *) memalign (32, DEFAULT_FIFO_SIZE);
++	memset (gp_fifo, 0, DEFAULT_FIFO_SIZE);
++	GX_Init (gp_fifo, DEFAULT_FIFO_SIZE);
+ 	GX_SetCopyClear (background, 0x00ffffff);
+ 	GX_SetDispCopyGamma (GX_GM_1_0);
+ 	GX_SetCullMode (GX_CULL_NONE);
 diff --git a/launcher/lib/libxml2/Makefile b/launcher/lib/libxml2/Makefile
 index 3bdc918..c659e6b 100644
 --- a/launcher/lib/libxml2/Makefile
@@ -769,7 +804,7 @@ index 8535457..38f774e 100644
  
  	IRQ_Request(IRQ_MEM3, (raw_irq_handler_t)fix_mem_hdlr, NULL);
 diff --git a/launcher/source/installer.cpp b/launcher/source/installer.cpp
-index 6f5cadf..5b22d16 100644
+index 6f5cadf..f4f5138 100644
 --- a/launcher/source/installer.cpp
 +++ b/launcher/source/installer.cpp
 @@ -12,6 +12,7 @@
@@ -789,7 +824,7 @@ index 6f5cadf..5b22d16 100644
  		sha1 hash; SHA1((u8*)meta, size, hash);
  
  		if (hash[0] == 0)
-@@ -418,12 +419,52 @@ static u8* ReadChannelData(int index, u32* size)
+@@ -418,12 +419,61 @@ static u8* ReadChannelData(int index, u32* size)
  	if (index < 2 && is_wiiu)
  		return CopyChannelData(banner_vwii_dat, banner_vwii_dat_size, size);
  
@@ -806,6 +841,15 @@ index 6f5cadf..5b22d16 100644
 +	return ES_GetTitleID(&titleid) >= 0 && titleid == RYNNOO_TITLE_ID;
 +}
 +
++// On the heap, shared by ChannelOutdated and InstallChannel (see gp_fifo in video.cpp).
++static u8* TmdBuffer()
++{
++	static u8* buffer;
++	if (!buffer)
++		buffer = (u8*)memalign(32, MAX_SIGNED_TMD_SIZE);
++	return buffer;
++}
++
 +bool Rynnoo_ChannelOutdated()
 +{
 +	if (Rynnoo_IsChannel())
@@ -813,8 +857,8 @@ index 6f5cadf..5b22d16 100644
 +	int fd = ISFS_Open(RYNNOO_CONTENT_PATH "/content/title.tmd", ISFS_OPEN_READ);
 +	if (fd < 0)
 +		return false;  // not installed
-+	static u8 data[MAX_SIGNED_TMD_SIZE] ATTRIBUTE_ALIGN(32);
-+	int len = ISFS_Read(fd, data, sizeof(data));
++	u8* data = TmdBuffer();
++	int len = data ? ISFS_Read(fd, data, MAX_SIGNED_TMD_SIZE) : -1;
 +	ISFS_Close(fd);
 +	if (len < 0x1e4) {
 +		Rynnoo_Log("channel tmd read %d", len);
@@ -843,7 +887,22 @@ index 6f5cadf..5b22d16 100644
  const u8 commonkey[0x10] = { 0xeb, 0xe4, 0x2a, 0x22, 0x5e, 0x85, 0x93, 0xe4, 0x48, 0xd9, 0xc5, 0x45, 0x73, 0x81, 0xaa, 0xf7 };
  
  static void GetTitleKey(const signed_blob *s_tik, u8 *key)
-@@ -454,6 +495,11 @@ int InstallChannel()
+@@ -444,16 +494,24 @@ static void GetTitleKey(const signed_blob *s_tik, u8 *key)
+ int InstallChannel()
+ {
+ 	int i, ret;
+-	static u8 metadata[MAX_SIGNED_TMD_SIZE] ATTRIBUTE_ALIGN(32);
++	u8* metadata = TmdBuffer();
+ 	static u8 tikdata[STD_SIGNED_TIK_SIZE] ATTRIBUTE_ALIGN(32);
+ 	u8 key[0x10];
+ 
+-	signed_blob* meta = (signed_blob*)&metadata;
++	if (!metadata)
++		return -1;
++	memset(metadata, 0, MAX_SIGNED_TMD_SIZE);
++	signed_blob* meta = (signed_blob*)metadata;
+ 	signed_blob* ticket = (signed_blob*)&tikdata;
+ 	memcpy(meta, banner_tmd_dat, banner_tmd_dat_size);
  	memcpy(ticket, banner_tik_dat, banner_tik_dat_size);
  	tmd* metatmd = (tmd*)SIGNATURE_PAYLOAD(meta);
  	tik* metatik = (tik*)SIGNATURE_PAYLOAD(ticket);
@@ -1457,10 +1516,10 @@ index d5006c6..07dba6d 100644
  struct RiiConfig { string ID; int Default; };
 diff --git a/launcher/source/rynnoo_update.cpp b/launcher/source/rynnoo_update.cpp
 new file mode 100644
-index 0000000..1d7381d
+index 0000000..b1bb4ca
 --- /dev/null
 +++ b/launcher/source/rynnoo_update.cpp
-@@ -0,0 +1,224 @@
+@@ -0,0 +1,227 @@
 +// Online updates: the check runs in a thread while the disc spins up; if a newer release
 +// is out, the player picks Update or Skip before the mod's XML is read.
 +#include "menu.h"
@@ -1538,7 +1597,8 @@ index 0000000..1d7381d
 +static volatile int Result;
 +static volatile bool Done = true;
 +static lwp_t Thread = LWP_THREAD_NULL;
-+static u8 Stack[0x10000] ATTRIBUTE_ALIGN(32);
++#define STACK 0x10000
++static u8* Stack;  // heap, like Bounce (see gp_fifo in video.cpp)
 +
 +static u32 NetMs, CheckMs;  // for the log (the thread doesn't write files)
 +
@@ -1582,10 +1642,12 @@ index 0000000..1d7381d
 +	Rynnoo_Log("root %s", Root);
 +	if (!Bounce)
 +		Bounce = (u8*)memalign(32, BOUNCE);
-+	if (!Bounce)
++	if (!Stack)
++		Stack = (u8*)memalign(32, STACK);
++	if (!Bounce || !Stack)
 +		return;
 +	Done = false;
-+	if (LWP_CreateThread(&Thread, CheckThread, NULL, Stack, sizeof(Stack), 50) < 0) {
++	if (LWP_CreateThread(&Thread, CheckThread, NULL, Stack, STACK, 50) < 0) {
 +		Thread = LWP_THREAD_NULL;
 +		Done = true;
 +	}
