@@ -1,0 +1,2247 @@
+diff --git a/launcher/Makefile b/launcher/Makefile
+index 202ccff..bb579df 100644
+--- a/launcher/Makefile
++++ b/launcher/Makefile
+@@ -11,7 +11,7 @@ all:
+ include $(DEVKITPPC)/wii_rules
+ 
+ TARGET		:=	launcher
+-SOURCES		:=	data source lib/libwiigui lib/libwiigui/libwiigui \
++SOURCES		:=	data source updater lib/libwiigui lib/libwiigui/libwiigui \
+ 				data/images data/fonts data/sounds
+ INIT_ADDR := 0x80a00000
+ 
+@@ -23,15 +23,15 @@ ifneq ($(BUILD),$(notdir $(CURDIR)))
+ 
+ riiv.zip: boot.elf
+ 	@echo packaging ... $@
+-	@cp $< hbc/apps/riivolution/boot.elf
+-	@cd hbc/apps; zip -D riiv.zip riivolution/*
+-	@mv hbc/apps/riiv.zip .
++	@cp $< hbc/apps/RynnooPracticeMod/boot.elf
++	@cd hbc; rm -f riiv.zip; zip -D riiv.zip apps/RynnooPracticeMod/*
++	@mv hbc/riiv.zip .
+ 
+ z: riiv.zip
+ 
+ clean: clean-riiv
+ clean-riiv:
+-	@rm -f riiv.zip hbc/apps/riivolution/boot.elf
++	@rm -f riiv.zip hbc/apps/RynnooPracticeMod/boot.elf
+ 
+ .PHONY: clean-riiv
+ 
+diff --git a/launcher/common.mk b/launcher/common.mk
+index 1ccfe76..578b707 100644
+--- a/launcher/common.mk
++++ b/launcher/common.mk
+@@ -13,14 +13,19 @@ LIB_FILE := $(COMMON_DIR)/filemodule/libfile/libfile_wii.a
+ LIB_MEGA := $(COMMON_DIR)/megamodule/libmega/libmega_wii.a
+ MODULES += filemodule dipmodule
+ 
+-LIBS :=	$(LIB_XMLXX) $(LIB_XML2) -lpng -lz -lfat -lwiiuse -lbte -lasnd -logc -lvorbisidec -logg -lfreetype -lbz2 $(LIB_FILE) $(LIBS)
++# Updater: mbedTLS built with updater/mbedtls_config.h (updater/Makefile)
++MBEDTLS ?= $(HOME)/riiv/mbedtls
++LIB_MBEDTLS := $(LAUNCHER_DIR)/updater/libmbedtls_rynnoo.a
++
++LIBS :=	$(LIB_XMLXX) $(LIB_XML2) $(LIB_MBEDTLS) -lpng -lz -lfat -lwiiuse -lbte -lasnd -logc -lvorbisidec -logg -lfreetype -lpng -lbrotlidec -lbrotlicommon -lbz2 -lz $(LIB_FILE) $(LIBS)
+ INCLUDES := $(SOURCE_DIR)/$(BUILD) $(SOURCE_DIR)/include $(LAUNCHER_DIR)/include $(LAUNCHER_DIR)/lib/libwiigui $(LAUNCHER_DIR)/lib \
+-						$(COMMON_DIR)/filemodule/include \
++						$(COMMON_DIR)/filemodule/include $(LAUNCHER_DIR)/updater $(MBEDTLS)/include \
+ 						$(LAUNCHER_DIR)/lib/libxml2/include $(LAUNCHER_DIR)/lib/libxml++ $(LAUNCHER_DIR)/lib/libxml++/libxml++
+ 
+-CFLAGS		=	-fdata-sections -ffunction-sections -g -O2 -Wall -Wno-deprecated-declarations -Wno-multistatement-macros $(MACHDEP) $(INCLUDE)
++CFLAGS		=	-fdata-sections -ffunction-sections -g -O2 -Wall -Wno-deprecated-declarations -Wno-multistatement-macros $(MACHDEP) $(INCLUDE) \
++				'-DMBEDTLS_CONFIG_FILE="mbedtls_config.h"'
+ CXXFLAGS	=	-Xassembler -aln=$@.lst $(CFLAGS)
+-LDFLAGS		=	$(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(notdir $@).map,--section-start,.init=$(INIT_ADDR) -T $(LAUNCHER_DIR)/lib/rvl.ld
++LDFLAGS		=	$(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(notdir $@).map,--section-start,.init=$(INIT_ADDR) -T $(LAUNCHER_DIR)/lib/riiv.ld
+ 
+ export DEBUGGER ?=
+ export RETURN_TO_MENU ?=
+diff --git a/launcher/data/banner.0.dat b/launcher/data/banner.0.dat
+index 4b1086d..7880978 100644
+Binary files a/launcher/data/banner.0.dat and b/launcher/data/banner.0.dat differ
+diff --git a/launcher/hbc/apps/RynnooPracticeMod/meta.xml b/launcher/hbc/apps/RynnooPracticeMod/meta.xml
+new file mode 100644
+index 0000000..0dafbd8
+--- /dev/null
++++ b/launcher/hbc/apps/RynnooPracticeMod/meta.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
++<app version="1.0">
++	<name>Rynnoo's Practice Mod</name>
++	<coder>Rynnoo (on Riivolution by Aaron tueidj Tempus megazig)</coder>
++	<version>V3.2</version>
++	<release_date>20261127000000</release_date>
++	<short_description>NSMBW practice mod launcher</short_description>
++	<long_description>Boots New Super Mario Bros. Wii from the disc with Rynnoo's Practice Mod (riivolution/RynnooPracticeMod.xml and the RynnooPracticeMod folder on the SD card).
++
++Launch: play with the mod. Install channel: put it on the Wii Menu; the channel goes straight into the game.
++
++Built on Riivolution (GPL).</long_description>
++<no_ios_reload/>
++</app>
+diff --git a/launcher/hbc/apps/RynnooPracticeMod/readme.txt b/launcher/hbc/apps/RynnooPracticeMod/readme.txt
+new file mode 100644
+index 0000000..0ea40a9
+--- /dev/null
++++ b/launcher/hbc/apps/RynnooPracticeMod/readme.txt
+@@ -0,0 +1,102 @@
++Riivolution v1.07
++by Aaron, tueidj, Tempus, and megazig
++riivolution@japaneatahand.com
++
++Homepage: https://aerialx.github.io/rvlution.net/wiki/Riivolution
++Download: https://aerialx.github.io/rvlution.net/riivolution.zip
++
++Riivolution is an on-the-fly game patcher for use with retail discs. It allows users to place content on their SD or USB devices, which will be read by the game during regular play.
++Riivolution can be used for custom textures, music, levels, memory patches, game translations, and more.
++
++Mini-FAQ - Updated online version: https://aerialx.github.io/rvlution.net/wiki/FAQ
++
++Q: Does Riivolution work with my "backups" or USB loaders?
++A: No. And that's not a bug.
++
++Q: Does Riivolution work with my PAL/NTSC/JAP Wii/game?
++A: Yes.
++
++Q: Does Riivolution work on my Wii U?
++A: It does now! In vWii mode (it does not work with Wii U games) Riivolution can be run or installed through Smash Stack, other game exploits, or the Homebrew Channel if it's already installed.
++
++Q: What IOS does it need installed?
++A: Riivolution requires an updated IOS37; if you're on System Menu 4.2 or 4.3 you don't need to do anything.
++   If it's not installed or the proper version it will be installed the first time Riivolution is run.
++   Alternatively, you can also use NUSD or DOP-IOS to install it - with all patches disabled.
++
++Q: Does Riivolution work with Game X?
++A: I probably haven't played it, but yes, it should; try it. If it doesn't work, report it - some games known to reload IOS will require specific patches to work.
++   Games that have specifically been tested include Fatal Frame 4, Super Smash Bros. Brawl, New Super Mario Bros. Wii, Rock Band, among others.
++
++Q: What does the "Install" button do?
++A: It will install a Riivolution channel onto your System Menu for easy access. This can always be uninstalled.
++
++Q: Can I use Ocarina / Gecko codes with it?
++A: Normally, Riivolution just supports direct memory patches. However, Riivolution supports a patching method that can be used with the Gecko OS code handler.
++   Read more about that here: https://aerialx.github.io/rvlution.net/wiki/Ocarina_Codes
++
++Q: Uhh, how do I use this?
++A: As a user, you need to either download patch packages made by someone else or make your own.
++   A basic template and packages for common games can be found here: https://aerialx.github.io/rvlution.net/wiki/Patch_Templates
++   For a more detailed explanation about Riivolution's patch XML files, check out the instructions: https://aerialx.github.io/rvlution.net/wiki/Patch_Format
++
++Q: Network support? Awesome, how do I use it?
++A: Read more about all of Riivolution's network features here: https://aerialx.github.io/rvlution.net/wiki/Network
++   You can also check out our list of all the known public Riivolution servers: https://aerialx.github.io/rvlution.net/wiki/List_of_RiiFS_servers
++
++Q: Can I see it in action?
++A: Sure. https://aerialx.github.io/rvlution.net/wiki/Media
++
++Special thanks to everyone that contributed: Treeki, Omega, Pop006, TobiasAmaranth, Mooseknuckle2000, Skawo, and everyone else who helped out!
++
++
++Changelog
++
++v1.07
++December XXth, 20XX
++ - ???
++
++v1.06
++December 18th, 2013
++ - Wiimote disconnection issues resolved (Smash Bros. Brawl strap screen crash)
++
++v1.05
++June 10th, 2013
++ - Wii U (Virtual Wii Menu) is now supported
++ - New Wii Remote Plus remotes are now properly supported
++
++v1.04
++September 16th, 2010
++ - System Menu 4.3v2 compatibility (September 8th, 2010 update)
++ - New savefile redirection feature
++ - This update provides behind-the-scenes fixes that will not affect features but will improve the overall system performance.
++
++v1.03
++June 22nd, 2010
++ - System Menu 4.3 compatibility
++ - Wii slot light filesystem indicator
++ - Stability fixes for all filesystems
++ - Files close after a few seconds to allow them to be replaced over RiiFS
++ - Improved channel install
++ - RiiFS improvements
++    - Native C++ Server
++    - Connects automatically on a LAN without needing SD/USB
++
++v1.02
++March 28th, 2010
++ - Disc file addition
++ - More memory patch improvements
++ - Network hostname lookups
++ - Network stability improvements
++ - Games will now connect to the network alongside Riivolution/RiiFS
++ - Foreign character support in XMLs (Latin-1)
++
++v1.01
++March 22nd, 2010
++ - Memory patch improvements
++ - Mounted disk improvements
++ - Added network support
++
++v1.0
++March 20th, 2010
++ - Inital release
+diff --git a/launcher/include/menu.h b/launcher/include/menu.h
+index 383b0f1..821e395 100644
+--- a/launcher/include/menu.h
++++ b/launcher/include/menu.h
+@@ -5,7 +5,8 @@
+ 
+ #define THREAD_SLEEP 100
+ 
+-#define RIIVOLUTION_TITLE "Riivolution v1.05"
++// Rynnoo's Practice Mod's launcher, on Riivolution v1.05.
++#define RIIVOLUTION_TITLE "Rynnoo's Practice Mod"
+ 
+ namespace Menus { enum Enum
+ {
+diff --git a/launcher/include/rynnoo.h b/launcher/include/rynnoo.h
+new file mode 100644
+index 0000000..7b1b2d8
+--- /dev/null
++++ b/launcher/include/rynnoo.h
+@@ -0,0 +1,27 @@
++#pragma once
++
++// Rynnoo's Practice Mod launcher: Riivolution that boots the disc with the
++// mod's own XML (riivolution/RynnooPracticeMod.xml on the SD card), every
++// option on. From the Homebrew Channel it shows Launch and Install channel;
++// as the installed channel it goes straight into the game.
++
++#include <gctypes.h>
++
++#define RYNNOO_NAME "Rynnoo's Practice Mod"
++#define RYNNOO_XML "RynnooPracticeMod.xml"
++#define RYNNOO_APP_DIR "/apps/RynnooPracticeMod"
++
++// The channel: 00010001-RYNO (Riivolution's own is RIIV).
++#define RYNNOO_TITLE_LOW 0x52594E4F
++#define RYNNOO_TITLE_ID (0x0001000100000000ULL | RYNNOO_TITLE_LOW)
++#define RYNNOO_TICKET_PATH "/ticket/00010001/52594e4f.tik"
++#define RYNNOO_CONTENT_PATH "/title/00010001/52594e4f"
++
++// True when this launcher runs as the installed channel.
++bool Rynnoo_IsChannel();
++
++// Online updates (source/rynnoo_update.cpp): Start checks in a thread while the disc
++// spins up; Finish waits for it and, if a newer release is out, offers Update / Skip.
++#include <vector>
++void RynnooUpdate_Start(const std::vector<int>& mounted);
++void RynnooUpdate_Finish();
+diff --git a/launcher/lib/libxml2/Makefile b/launcher/lib/libxml2/Makefile
+index 3bdc918..c659e6b 100644
+--- a/launcher/lib/libxml2/Makefile
++++ b/launcher/lib/libxml2/Makefile
+@@ -25,7 +25,7 @@ INCLUDES	:=	. include
+ # options for code generation
+ #---------------------------------------------------------------------------------
+ 
+-CFLAGS	= -g -O2 -Wall $(MACHDEP) $(INCLUDE)
++CFLAGS	= -g -O2 -Wall $(MACHDEP) $(INCLUDE) -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types -Wno-error=int-conversion
+ CXXFLAGS	=	$(CFLAGS)
+ 
+ LDFLAGS	=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map
+diff --git a/launcher/lib/riiv.ld b/launcher/lib/riiv.ld
+new file mode 100644
+index 0000000..ab620ce
+--- /dev/null
++++ b/launcher/lib/riiv.ld
+@@ -0,0 +1,20 @@
++/*
++ * Riivolution's memory layout on top of devkitPPC's own Wii linker script
++ * (rvl.ld; a -T of our own replaces the one -mrvl would add): the launcher
++ * sits at INIT_ADDR (0x80a00000), MEM1 from 0x81700000 and the top of MEM2
++ * stay free, the IOS IPC buffer moved down (rare crashes from HBC's net
++ * callback). Set before rvl.ld, whose PROVIDEs then leave them.
++ */
++
++__Arena1Lo = 0x81330000;
++__Arena1Hi = 0x816ffff0;
++__Arena2Lo = 0x90002000;
++__Arena2Hi = 0x931C0000;
++__ipcbufferLo = 0x931C0000;
++__ipcbufferHi = 0x93200000;
++
++INCLUDE rvl.ld
++
++/* init.cpp write-protects the code: whole 1 KB pages of it. */
++_start = ADDR(.init);
++__RO_END = (ADDR(.text) + SIZEOF(.text)) & ~0x3ff;
+diff --git a/launcher/lib/rvl.ld b/launcher/lib/rvl.ld
+deleted file mode 100644
+index 5540aea..0000000
+--- a/launcher/lib/rvl.ld
++++ /dev/null
+@@ -1,292 +0,0 @@
+-/*
+- * Linkscript for Wii
+- */
+-
+-OUTPUT_FORMAT("elf32-powerpc", "elf32-powerpc", "elf32-powerpc");
+-OUTPUT_ARCH(powerpc:common);
+-EXTERN(_start);
+-ENTRY(_start);
+-
+-PHDRS
+-{
+-  stub PT_LOAD FLAGS(5);
+-  text PT_LOAD FLAGS(5);
+-  data PT_LOAD FLAGS(6);
+-}
+-
+-SECTIONS
+-{
+-	/* stub is loaded at physical address 0x00003400 (though both 0x80003400 and 0x00003400 are equivalent for IOS) */
+-	/* This can also be used to load an arbitrary standalone stub at an arbitrary address in memory, for any purpose */
+-	/* Use -Wl,--section-start,.stub=0xADDRESS to change */
+-	. = 0x00003400;
+-
+-	.stub :
+-	{
+-		KEEP(*(.stub))
+-	} :stub = 0
+-
+-	/* default base address */
+-	/* use -Wl,--section-start,.init=0xADDRESS to change */
+-	. = 0x80004000;
+-
+-	/* Program */
+-	.init          :
+-	{
+-		KEEP (*crt0.o(*.init))
+-		KEEP (*(.init))
+-	} :text = 0
+-	.plt      : { *(.plt)	}
+-	.interp			: { *(.interp) 	}
+-	.hash			: { *(.hash) }
+-	.dynsym			: { *(.dynsym) }
+-	.dynstr			: { *(.dynstr) }
+-	.gnu.version	: { *(.gnu.version) }
+-	.gnu.version_d	: { *(.gnu.version_d) }
+-	.gnu.version_r	: { *(.gnu.version_r) }
+-	.rel.init		: { *(.rel.init) }
+-	.rela.init		: { *(.rela.init) }
+-	.rel.text		: { *(.rel.text .rel.text.* .rel.gnu.linkonce.t.*) }
+-	.rela.text		: { *(.rela.text .rela.text.* .rela.gnu.linkonce.t.*) }
+-	.rel.fini		: { *(.rel.fini) }
+-	.rela.fini		: { *(.rela.fini) }
+-	.rel.rodata		: { *(.rel.rodata .rel.rodata.* .rel.gnu.linkonce.r.*) }
+-	.rela.rodata	: { *(.rela.rodata .rela.rodata.* .rela.gnu.linkonce.r.*) }
+-	.rel.data		: { *(.rel.data .rel.data.* .rel.gnu.linkonce.d.*) }
+-	.rela.data		: { *(.rela.data .rela.data.* .rela.gnu.linkonce.d.*) }
+-	.rel.tdata		: { *(.rel.tdata .rel.tdata.* .rel.gnu.linkonce.td.*) }
+-	.rela.tdata		: { *(.rela.tdata .rela.tdata.* .rela.gnu.linkonce.td.*) }
+-	.rel.tbss		: { *(.rel.tbss .rel.tbss.* .rel.gnu.linkonce.tb.*) }
+-	.rela.tbss		: { *(.rela.tbss .rela.tbss.* .rela.gnu.linkonce.tb.*) }
+-	.rel.ctors		: { *(.rel.ctors) }
+-	.rela.ctors		: { *(.rela.ctors) }
+-	.rel.dtors		: { *(.rel.dtors) }
+-	.rela.dtors		: { *(.rela.dtors) }
+-	.rel.got		: { *(.rel.got)	}
+-	.rela.got		: { *(.rela.got) }
+-	.rela.got1		: { *(.rela.got1) }
+-	.rela.got2		: { *(.rela.got2) }
+-	.rel.sdata		: { *(.rel.sdata .rel.sdata.* .rel.gnu.linkonce.s.*) }
+-	.rela.sdata		: { *(.rela.sdata .rela.sdata.* .rela.gnu.linkonce.s.*) }
+-	.rel.sbss		: { *(.rel.sbss .rel.sbss.* .rel.gnu.linkonce.sb.*) }
+-	.rela.sbss		: { *(.rela.sbss .rela.sbss.* .rel.gnu.linkonce.sb.*) }
+-	.rel.sdata2		: { *(.rel.sdata2 .rel.sdata2.* .rel.gnu.linkonce.s2.*) }
+-	.rela.sdata2	: { *(.rela.sdata2 .rela.sdata2.* .rela.gnu.linkonce.s2.*) }
+-	.rel.sbss2		: { *(.rel.sbss2 .rel.sbss2.* .rel.gnu.linkonce.sb2.*) }
+-	.rela.sbss2		: { *(.rela.sbss2 .rela.sbss2.* .rela.gnu.linkonce.sb2.*) }
+-	.rel.bss		: { *(.rel.bss .rel.bss.* .rel.gnu.linkonce.b.*) }
+-	.rela.bss		: { *(.rela.bss .rela.bss.* .rela.gnu.linkonce.b.*) }
+-	.rel.plt		: { *(.rel.plt) }
+-	.rela.plt		: { *(.rela.plt) }
+-
+-	.text      :
+-	{
+-		*(.text)
+-		*(.text.*)
+-		/* .gnu.warning sections are handled specially by elf32.em.  */
+-		*(.gnu.warning)
+-		*(.gnu.linkonce.t.*)
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-	} = 0
+-
+-	.fini      :
+-	{
+-		KEEP (*(.fini))
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-	} = 0
+-	
+-	PROVIDE (__etext = .);
+-	PROVIDE (_etext = .);
+-	PROVIDE (etext = .);
+-
+-	.rodata   : { *(.rodata) *(.rodata.*) *(.gnu.linkonce.r.*) } :data
+-	.rodata1   : { *(.rodata1) }
+-	.sdata2   : { *(.sdata2) *(.sdata2.*) *(.gnu.linkonce.s2.*) }
+-	.sbss2   : { *(.sbss2) *(.sbss2.*) *(.gnu.linkonce.sb2.*) }
+-  /* Align to a page boundary so we can set RX memory protection on the
+-     text+read-only sections. */
+-	. = ALIGN(0x400);
+-	PROVIDE (__RO_END = .);
+-	PROVIDE (__preinit_array_start = .);
+-	.preinit_array     : { *(.preinit_array) }
+-	PROVIDE (__preinit_array_end = .);
+-	PROVIDE (__init_array_start = .);
+-	.init_array     : { *(.init_array) }
+-	PROVIDE (__init_array_end = .);
+-	PROVIDE (__fini_array_start = .);
+-	.fini_array     : { *(.fini_array) }
+-	PROVIDE (__fini_array_end = .);
+-	.data    :
+-	{
+-		*(.data)
+-		*(.data.*)
+-		*(.gnu.linkonce.d.*)
+-		SORT(CONSTRUCTORS)
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-	}
+-
+-	.data1   : { *(.data1) }
+-	.tdata	  : { *(.tdata .tdata.* .gnu.linkonce.td.*) }
+-	.tbss		  : { *(.tbss .tbss.* .gnu.linkonce.tb.*) *(.tcommon) }
+-	.eh_frame : { KEEP (*(.eh_frame)) }
+-	.gcc_except_table : { *(.gcc_except_table) }
+-	.fixup          : { *(.fixup) }
+-	.got1           : { *(.got1) }
+-	.got2           : { *(.got2) }
+-	.dynamic       : { *(.dynamic) }
+-
+-	.ctors   :
+-	{
+-	/*	gcc uses crtbegin.o to find the start of
+-		the constructors, so we make sure it is
+-		first.  Because this is a wildcard, it
+-		doesn't matter if the user does not
+-		actually link against crtbegin.o; the
+-		linker won't look for a file to match a
+-		wildcard.  The wildcard also means that it
+-		doesn't matter which directory crtbegin.o
+-		is in.  */
+-
+-		KEEP (*crtbegin.o(.ctors))
+-
+-    /*	We don't want to include the .ctor section from
+-		from the crtend.o file until after the sorted ctors.
+-		The .ctor section from the crtend file contains the
+-		end of ctors marker and it must be last */
+-
+-		KEEP (*(EXCLUDE_FILE (*crtend.o ) .ctors))
+-		KEEP (*(SORT(.ctors.*)))
+-		KEEP (*(.ctors))
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-	}
+-
+-	.dtors         :
+-	{
+-		KEEP (*crtbegin.o(.dtors))
+-		KEEP (*(EXCLUDE_FILE (*crtend.o ) .dtors))
+-		KEEP (*(SORT(.dtors.*)))
+-		KEEP (*(.dtors))
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-	}
+-
+-	.jcr            : { KEEP (*(.jcr)) }
+-	.got		  : { *(.got.plt) *(.got) }
+-
+-
+-	/*	We want the small data sections together, so single-instruction offsets
+-		can access them all, and initialized data all before uninitialized, so
+-		we can shorten the on-disk segment size.  */
+-
+-	.sdata     :
+-	{
+-		*(.sdata)
+-		*(.sdata.*)
+-		*(.gnu.linkonce.s.*)
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-	}
+-
+-	_edata = .;
+-	PROVIDE (edata = .);
+-	
+-	.sbss      :
+-	{
+-		__sbss_start = .;
+-		PROVIDE (__sbss_start = .);
+-		PROVIDE (___sbss_start = .);
+-		*(.dynsbss)
+-		*(.sbss)
+-		*(.sbss.*)
+-		*(.gnu.linkonce.sb.*)
+-		*(.scommon)
+-		PROVIDE (__sbss_end = .);
+-		PROVIDE (___sbss_end = .);
+-		. = ALIGN(32);   /* REQUIRED. LD is flaky without it. */
+-		__sbss_end = .;
+-	}
+-
+-	.bss       :
+-	{
+-		__bss_start = .;
+-		PROVIDE (__bss_start = .);
+-		*(.dynbss)
+-		*(.bss)
+-		*(.bss.*)
+-		*(.gnu.linkonce.b.*)
+-		*(COMMON)
+-	/*	Align here to ensure that the .bss section occupies space up to
+-		_end.  Align after .bss to ensure correct alignment even if the
+-		.bss section disappears because there are no input sections.  */
+-
+-		. = ALIGN(32);
+-
+-		PROVIDE (__bss_end = .);
+-		__bss_end = .;
+-	}
+-
+-	_end = .;
+-	PROVIDE(end = .);
+-	/* Stabs debugging sections.  */
+-	.stab 0 : { *(.stab) }
+-	.stabstr 0 : { *(.stabstr) }
+-	.stab.excl 0 : { *(.stab.excl) }
+-	.stab.exclstr 0 : { *(.stab.exclstr) }
+-	.stab.index 0 : { *(.stab.index) }
+-	.stab.indexstr 0 : { *(.stab.indexstr) }
+-	.comment 0 : { *(.comment) }
+-	/*	DWARF debug sections.
+-		Symbols in the DWARF debugging sections are relative to the beginning
+-		of the section so we begin them at 0.  */
+-	/* DWARF 1 */
+-	.debug          0 : { *(.debug) }
+-	.line           0 : { *(.line) }
+-	/* GNU DWARF 1 extensions */
+-	.debug_srcinfo  0 : { *(.debug_srcinfo) }
+-	.debug_sfnames  0 : { *(.debug_sfnames) }
+-	/* DWARF 1.1 and DWARF 2 */
+-	.debug_aranges  0 : { *(.debug_aranges) }
+-	.debug_pubnames 0 : { *(.debug_pubnames) }
+-	/* DWARF 2 */
+-	.debug_info     0 : { *(.debug_info) }
+-	.debug_abbrev   0 : { *(.debug_abbrev) }
+-	.debug_line     0 : { *(.debug_line) }
+-	.debug_frame    0 : { *(.debug_frame) }
+-	.debug_str      0 : { *(.debug_str) }
+-	.debug_loc      0 : { *(.debug_loc) }
+-	.debug_macinfo  0 : { *(.debug_macinfo) }
+-	/* SGI/MIPS DWARF 2 extensions */
+-	.debug_weaknames 0 : { *(.debug_weaknames) }
+-	.debug_funcnames 0 : { *(.debug_funcnames) }
+-	.debug_typenames 0 : { *(.debug_typenames) }
+-	.debug_varnames  0 : { *(.debug_varnames) }
+-	/* These must appear regardless of  .  */
+-}
+-
+-__isIPL = 0;
+-__stack_addr = (__bss_start + SIZEOF(.bss) + 0x20000 + 7) & (-8);
+-__stack_end = (__bss_start + SIZEOF(.bss));
+-__intrstack_addr = (__stack_addr + 0x4000);
+-__intrstack_end = (__stack_addr);
+-__Arena1Lo = (0x81330000);
+-__Arena1Hi = (0x816ffff0);
+-__Arena2Lo = (0x90002000);
+-__Arena2Hi = (0x931C0000);
+-
+-__gxregs = (__Arena1Hi + 31) & (-32);
+-__ipcbufferLo = (0x931C0000);
+-__ipcbufferHi = (0x93200000);
+-
+-/* for backward compatibility with old crt0 */
+-PROVIDE (__stack = (0x816ffff0));
+-
+-PROVIDE(__isIPL = __isIPL);
+-PROVIDE(__stack_addr = __stack_addr);
+-PROVIDE(__stack_end = __stack_end);
+-PROVIDE(__intrstack_addr = __intrstack_addr);
+-PROVIDE(__intrstack_end = __intrstack_end);
+-PROVIDE(__Arena1Lo = __Arena1Lo);
+-PROVIDE(__Arena1Hi = __Arena1Hi);
+-PROVIDE(__Arena2Lo = __Arena2Lo);
+-PROVIDE(__Arena2Hi = __Arena2Hi);
+-PROVIDE(__ipcbufferLo = __ipcbufferLo);
+-PROVIDE(__ipcbufferHi = __ipcbufferHi);
+-PROVIDE(__gxregs = __gxregs);
+diff --git a/launcher/source/debugprint.c b/launcher/source/debugprint.c
+index e3e5145..af89d5e 100644
+--- a/launcher/source/debugprint.c
++++ b/launcher/source/debugprint.c
+@@ -8,18 +8,18 @@
+ 
+ #define DEBUG_PORT 51016
+ #define DEBUG_IPADDRESS "192.168.0.2"
+-static int socket = -1;
++static int debugSocket = -1;
+ 
+ static void InitializeNetwork(const char *ip_str, const int port)
+ {
+ 	int init;
+-	if (socket>=0)
++	if (debugSocket>=0)
+ 		return;
+ 	while ((init = net_init()) < 0)
+ 		;
+ 
+ 	// DEBUG: Connect to me
+-	socket = net_socket(PF_INET, SOCK_STREAM, 0);
++	debugSocket = net_socket(PF_INET, SOCK_STREAM, 0);
+ 	struct sockaddr_in address;
+ 	memset(&address, 0, sizeof(address));
+ 
+@@ -28,47 +28,27 @@ static void InitializeNetwork(const char *ip_str, const int port)
+ 	int ret = inet_aton(ip_str, &address.sin_addr);
+ 	if (ret <= 0)
+ 		return;
+-	if (net_connect(socket, (struct sockaddr*)&address, sizeof(address)) < 0)
++	if (net_connect(debugSocket, (struct sockaddr*)&address, sizeof(address)) < 0)
+ 	{
+-		net_close(socket);
+-		socket = -1;
++		net_close(debugSocket);
++		debugSocket = -1;
+ 	}
+ }
+ 
+ static ssize_t DebugPrint(struct _reent *r, void *fd, const char *ptr, size_t len)
+ {
+ 	File_Log(ptr, len);
+-	if (socket >= 0) {
+-		net_send(socket, ptr, len, 0);
++	if (debugSocket >= 0) {
++		net_send(debugSocket, ptr, len, 0);
+ 		return len;
+ 	}
+ 	return 0;
+ }
+ 
++// Named fields: newlib's devoptab_t has grown since.
+ static const devoptab_t dotab_netout = {
+-	"netout",
+-	0,
+-	NULL,
+-	NULL,
+-	DebugPrint, // device write
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	0,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
+-	NULL,
++	.name = "netout",
++	.write_r = DebugPrint, // device write
+ };
+ 
+ 
+diff --git a/launcher/source/haxx.cpp b/launcher/source/haxx.cpp
+index 25780ab..70505ea 100644
+--- a/launcher/source/haxx.cpp
++++ b/launcher/source/haxx.cpp
+@@ -12,6 +12,7 @@
+ #include <malloc.h>
+ #include <stdlib.h>
+ #include <ogc/machine/processor.h>
++#include <ogc/lwp_watchdog.h>
+ #ifdef DEBUGGER
+ #include <mega.h>
+ #endif
+@@ -256,7 +257,13 @@ void Haxx_Mount(vector<int>* mounted)
+ #endif
+ }
+ 
+-extern "C" void udelay(int us);
++// A busy wait (the IRQs are masked meanwhile); libogc no longer has udelay.
++static void udelay(int us)
++{
++	u64 start = gettime();
++	while (diff_usec(start, gettime()) < (u64)us)
++		;
++}
+ 
+ #define ES_STACK_END        0x20112500
+ #define ES_MODULE_START     ((u8*)0x939F0000)
+diff --git a/launcher/source/installer.cpp b/launcher/source/installer.cpp
+index 6f5cadf..15f0122 100644
+--- a/launcher/source/installer.cpp
++++ b/launcher/source/installer.cpp
+@@ -12,6 +12,7 @@
+ #include <malloc.h>
+ 
+ #include "haxx.h"
++#include "rynnoo.h"
+ #include <files.h>
+ 
+ extern "C" {
+@@ -262,7 +263,7 @@ static bool FakesignTMD(signed_blob* blob)
+ 	tmd* meta = (tmd*)SIGNATURE_PAYLOAD(blob);
+ 	u32 size = TMD_SIZE(meta);
+ 	for(u32 fill = 0; fill < 0xFFFF; fill++) {
+-		meta->fill2 = fill;
++		meta->fill3 = fill;  // the tmd's last u16 (libogc renamed it from fill2)
+ 		sha1 hash; SHA1((u8*)meta, size, hash);
+ 
+ 		if (hash[0] == 0)
+@@ -418,12 +419,18 @@ static u8* ReadChannelData(int index, u32* size)
+ 	if (index < 2 && is_wiiu)
+ 		return CopyChannelData(banner_vwii_dat, banner_vwii_dat_size, size);
+ 
+-	ret = ReadChannelDol("/apps/riivolution/boot.elf", size);
++	ret = ReadChannelDol(RYNNOO_APP_DIR "/boot.elf", size);
+ 	if (!ret)
+ 		ret = ReadChannelDol("/boot.elf", size);
+ 	return ret;
+ }
+ 
++bool Rynnoo_IsChannel()
++{
++	u64 titleid = 0;
++	return ES_GetTitleID(&titleid) >= 0 && titleid == RYNNOO_TITLE_ID;
++}
++
+ const u8 commonkey[0x10] = { 0xeb, 0xe4, 0x2a, 0x22, 0x5e, 0x85, 0x93, 0xe4, 0x48, 0xd9, 0xc5, 0x45, 0x73, 0x81, 0xaa, 0xf7 };
+ 
+ static void GetTitleKey(const signed_blob *s_tik, u8 *key)
+@@ -454,6 +461,11 @@ int InstallChannel()
+ 	memcpy(ticket, banner_tik_dat, banner_tik_dat_size);
+ 	tmd* metatmd = (tmd*)SIGNATURE_PAYLOAD(meta);
+ 	tik* metatik = (tik*)SIGNATURE_PAYLOAD(ticket);
++	// Our own title, beside Riivolution's channel. The title key (decrypted
++	// below with this title ID as its IV) only has to match the contents
++	// it encrypts.
++	metatmd->title_id = RYNNOO_TITLE_ID;
++	metatik->titleid = RYNNOO_TITLE_ID;
+ 
+ 	if (!get_certs()) {
+ 		ERROR("fetching certs", 0);
+diff --git a/launcher/source/launcher.cpp b/launcher/source/launcher.cpp
+index fce2f7b..5fda8a0 100644
+--- a/launcher/source/launcher.cpp
++++ b/launcher/source/launcher.cpp
+@@ -6,7 +6,7 @@
+ #include <files.h>
+ 
+ #include <ogc/lwp_watchdog.h>
+-#include <ogc/lwp_threads.h>
++#include <ogc/machine/processor.h>
+ 
+ #include <malloc.h>
+ 
+@@ -591,7 +591,12 @@ LauncherStatus::Enum Launcher_Launch()
+ 		ICFlashInvalidate();
+ 
+ 		SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
+-		__lwp_thread_stopmultitasking((void(*)())app_address);
++		// libogc no longer exports __lwp_thread_stopmultitasking: jump to
++		// the game's entry with interrupts off, as USB loaders do.
++		u32 level;
++		_CPU_ISR_Disable(level);
++		(void)level;
++		asm volatile("mtlr %0; blr" : : "r"(app_address));
+ 	}
+ 
+ 	// We shouldn't get to here
+diff --git a/launcher/source/menu_main.cpp b/launcher/source/menu_main.cpp
+index ca37238..6021902 100644
+--- a/launcher/source/menu_main.cpp
++++ b/launcher/source/menu_main.cpp
+@@ -4,6 +4,7 @@
+ #include "riivolution_config.h"
+ #include "installer.h"
+ #include "init.h"
++#include "rynnoo.h"
+ 
+ #include <unistd.h>
+ #include <files.h>
+@@ -399,6 +400,12 @@ Menus::Enum MenuInit()
+ 	LauncherStatus::Enum status = LauncherStatus::NoDisc;
+ 	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
+ 
++	static bool update_checked = false;
++	if (!update_checked) {
++		update_checked = true;
++		RynnooUpdate_Start(Mounted);
++	}
++
+ 	do {
+ 		status = Launcher_ReadDisc();
+ 		switch (status) {
+@@ -419,6 +426,9 @@ Menus::Enum MenuInit()
+ 
+ 	HaltGui(); Title->SetText(Launcher_GetGameName()); ResumeGui();
+ 
++	// Before the XML is read: an update replaces it.
++	RynnooUpdate_Finish();
++
+ 	vector<RiiDisc> discs;
+ 	for (vector<int>::iterator mount = Mounted.begin(); mount != Mounted.end(); mount++) {
+ 		ParseXMLs(*mount, &discs);
+@@ -435,11 +445,28 @@ Menus::Enum MenuInit()
+ 			Mounted.push_back(*tomount);
+ 	}
+ 	Disc = CombineDiscs(&discs);
+-	ParseConfigXMLs(&Disc);
++	// Every option on (the mod's XML has the one), not Riivolution's saved
++	// choices (riivolution/config, which Riivolution itself keeps).
++	for (vector<RiiSection>::iterator section = Disc.Sections.begin(); section != Disc.Sections.end(); section++) {
++		for (vector<RiiOption>::iterator option = section->Options.begin(); option != section->Options.end(); option++)
++			option->Default = option->Choices.size() ? 1 : 0;
++	}
++	if (!Disc.Sections.size()) {
++		// (or the disc is not New Super Mario Bros. Wii: the XML is for SMN only)
++		HaltGui(); Subtitle->SetText("Mod not found: riivolution/" RYNNOO_XML " on SD"); ResumeGui();
++		while (true) {
++			MENUINIT_CHECKBUTTONS();
++			usleep(THREAD_SLEEP * 1000);
++		}
++	}
+ 
+ 	Launcher_RVL();
+ 	HaltGui(); Title->SetText(Launcher_GetGameNameWide()); ResumeGui();
+ 
++	// The channel goes straight into the game.
++	if (Rynnoo_IsChannel())
++		return Menus::Launch;
++
+ #if 0
+ 	// TODO: Put this somewhere sensible, make auto-launching happen without showing the GUI
+ 	int fd = File_Open("/mnt/isfs/title/00010001/52494956/data/disc.sys", O_RDONLY);
+@@ -493,8 +520,8 @@ static void PreparePages()
+ 	}
+ }
+ 
+-#define BANNER_TICKET_PATH "/ticket/00010001/52494956.tik"
+-#define BANNER_CONTENT_PATH "/title/00010001/52494956"
++#define BANNER_TICKET_PATH RYNNOO_TICKET_PATH
++#define BANNER_CONTENT_PATH RYNNOO_CONTENT_PATH
+ 
+ Menus::Enum MenuMain()
+ {
+@@ -513,7 +540,7 @@ Menus::Enum MenuMain()
+ 	buttons.GetButton(0)->SetTrigger(&Trigger[Triggers::Home]);
+ 	buttons.SetButton(1, "Launch", ButtonList::LaunchImage);
+ 	buttons.GetButton(1)->SetState(STATE_SELECTED, 0);
+-	buttons.SetButton(2, installed ? "Remove" : "Install", ButtonList::UninstallImage);
++	buttons.SetButton(2, installed ? "Remove channel" : "Install channel", ButtonList::UninstallImage);
+ 	ResumeGui();
+ 
+ 	PreparePages();
+@@ -592,7 +619,7 @@ Menus::Enum MenuLaunch()
+ 
+ 	ShutoffRumble();
+ 
+-	SaveConfigXML(&Disc);
++	// (no SaveConfigXML: the choices are fixed, and riivolution/config is Riivolution's)
+ 
+ 	RVL_Patch(&Disc);
+ 
+diff --git a/launcher/source/riivolution_config.cpp b/launcher/source/riivolution_config.cpp
+index d5006c6..3824c8b 100644
+--- a/launcher/source/riivolution_config.cpp
++++ b/launcher/source/riivolution_config.cpp
+@@ -1,5 +1,6 @@
+ #include "riivolution_config.h"
+ #include "launcher.h"
++#include "rynnoo.h"
+ 
+ using std::string;
+ using std::vector;
+@@ -578,7 +579,8 @@ void ParseXMLs(const char* rootpath, const char* rootfs, int fs, vector<RiiDisc>
+ 	char path[MAXPATHLEN];
+ 	Stats st;
+ 	while (!File_NextDir(dir, filename, &st)) {
+-		if (!(st.Mode & S_IFDIR) && strlen(filename) > 4 && !strcasecmp(filename + strlen(filename) - 4, ".xml")) {
++		// The mod's XML only (rynnoo.h): other mods' are Riivolution's to load.
++		if (!(st.Mode & S_IFDIR) && !strcasecmp(filename, RYNNOO_XML)) {
+ 			strcpy(path, rootpath);
+ 			strcat(path, "/");
+ 			strcat(path, filename);
+diff --git a/launcher/source/rynnoo_update.cpp b/launcher/source/rynnoo_update.cpp
+new file mode 100644
+index 0000000..b54d269
+--- /dev/null
++++ b/launcher/source/rynnoo_update.cpp
+@@ -0,0 +1,176 @@
++// Online updates: the check runs in a thread while the disc spins up; if a newer release
++// is out, the player picks Update or Skip before the mod's XML is read.
++#include "menu.h"
++#include "init.h"
++#include "rynnoo.h"
++#include "updater.h"
++
++#include <files.h>
++#include <malloc.h>
++#include <stdio.h>
++#include <string.h>
++#include <unistd.h>
++#include <ogc/lwp.h>
++#include <sys/param.h>  // MAXPATHLEN
++
++#include <vector>
++using std::vector;
++
++// Riivolution's file module, through a 32-byte aligned bounce buffer (IOS + cache lines).
++#define BOUNCE 0x8000
++static u8* Bounce;
++
++static int RFS_Open(const char* path, int write)
++{
++	if (!write)
++		return File_Open(path, O_RDONLY);
++	File_CreateFile(path);
++	return File_Open(path, O_WRONLY | O_TRUNC);
++}
++
++static int RFS_Read(int fd, void* buf, int len)
++{
++	int done = 0;
++	while (done < len) {
++		int n = len - done < BOUNCE ? len - done : BOUNCE;
++		int r = File_Read(fd, Bounce, n);
++		if (r < 0)
++			return done ? done : r;
++		memcpy((u8*)buf + done, Bounce, r);
++		done += r;
++		if (r < n)
++			break;
++	}
++	return done;
++}
++
++static int RFS_Write(int fd, const void* buf, int len)
++{
++	int done = 0;
++	while (done < len) {
++		int n = len - done < BOUNCE ? len - done : BOUNCE;
++		memcpy(Bounce, (const u8*)buf + done, n);
++		int r = File_Write(fd, Bounce, n);
++		if (r < 0)
++			return done ? done : r;
++		done += r;
++		if (r < n)
++			break;
++	}
++	return done;
++}
++
++static int RFS_Seek(int fd, u32 offset) { return File_Seek(fd, offset, SEEK_SET) < 0 ? -1 : 0; }
++static int RFS_Close(int fd) { return File_Close(fd); }
++static int RFS_Mkdir(const char* path) { return File_CreateDir(path); }
++static int RFS_Remove(const char* path) { return File_Delete(path); }
++
++static const update_fs RiivFS = {RFS_Open, RFS_Read, RFS_Write, RFS_Seek, RFS_Close, RFS_Mkdir, RFS_Remove};
++
++static char Root[MAXPATHLEN];
++static update_info Info;
++static char Error[160];
++static volatile int Result;
++static volatile bool Done = true;
++static lwp_t Thread = LWP_THREAD_NULL;
++static u8 Stack[0x10000] ATTRIBUTE_ALIGN(32);
++
++static void* CheckThread(void*)
++{
++	char installed[32];
++	update_installed_version(&RiivFS, Root, installed, sizeof(installed));
++	Result = update_net_init() < 0 ? -1 : update_check(installed, &Info, Error, sizeof(Error));
++	if (Result <= 0)
++		update_net_deinit();
++	Done = true;
++	return NULL;
++}
++
++void RynnooUpdate_Start(const vector<int>& mounted)
++{
++	Root[0] = 0;
++	for (vector<int>::const_iterator mount = mounted.begin(); mount != mounted.end(); mount++) {
++		char mountpoint[MAXPATHLEN], path[MAXPATHLEN];
++		Stats st;
++		if (File_GetMountPoint(*mount, mountpoint, sizeof(mountpoint)) < 0)
++			continue;
++		snprintf(path, sizeof(path), "%s/riivolution/" RYNNOO_XML, mountpoint);
++		if (!Root[0] || !File_Stat(path, &st))
++			snprintf(Root, sizeof(Root), "%s/", mountpoint);
++		if (!File_Stat(path, &st))
++			break;
++	}
++	if (!Root[0])
++		return;
++	if (!Bounce)
++		Bounce = (u8*)memalign(32, BOUNCE);
++	if (!Bounce)
++		return;
++	Done = false;
++	if (LWP_CreateThread(&Thread, CheckThread, NULL, Stack, sizeof(Stack), 50) < 0) {
++		Thread = LWP_THREAD_NULL;
++		Done = true;
++	}
++}
++
++static u32 LastPercent;
++
++static void Progress(int phase, u32 done, u32 total)
++{
++	u32 percent = total ? (u32)((u64)done * 100 / total) : 0;
++	if (percent == LastPercent)
++		return;
++	LastPercent = percent;
++	char text[64];
++	snprintf(text, sizeof(text), "%s %s... %u%%", phase ? "Installing" : "Downloading", Info.version, percent);
++	HaltGui(); Subtitle->SetText(text); ResumeGui();
++}
++
++void RynnooUpdate_Finish()
++{
++	if (Thread == LWP_THREAD_NULL)
++		return;
++	if (!Done) {
++		HaltGui(); Subtitle->SetText("Checking for updates..."); ResumeGui();
++		while (!Done) {
++			usleep(50 * 1000);
++			CheckShutdown();
++		}
++	}
++	LWP_JoinThread(Thread, NULL);
++	Thread = LWP_THREAD_NULL;
++	if (Result <= 0)
++		return;  // up to date, or offline: say nothing
++
++	char text[96];
++	int choice;
++	{
++		ButtonList buttons(Window, 3);
++		buttons.GetButton(0)->SetVisible(false);
++		buttons.GetButton(0)->SetClickable(false);
++		buttons.SetButton(2, "Update", ButtonList::LaunchImage);
++		buttons.SetButton(1, "Skip", ButtonList::ExitImage);
++		buttons.GetButton(1)->SetTrigger(&Trigger[Triggers::Back]);
++		snprintf(text, sizeof(text), "Update available: %s", Info.version);
++		HaltGui(); Subtitle->SetText(text); ResumeGui();
++		while ((choice = buttons.Pressed()) != 1 && choice != 2) {
++			usleep(THREAD_SLEEP * 1000);
++			CheckShutdown();
++		}
++		HaltGui();
++	}
++	ResumeGui();
++
++	if (choice == 2) {
++		LastPercent = ~0u;
++		int r = update_install(&Info, &RiivFS, Root, Progress, Error, sizeof(Error));
++		if (r)
++			snprintf(text, sizeof(text), "Update failed: %s", Error);
++		else
++			snprintf(text, sizeof(text), "Updated to %s", Info.version);
++		HaltGui(); Subtitle->SetText(text); ResumeGui();
++		sleep(r ? 5 : 2);
++	}
++	update_net_deinit();
++	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
++}
+diff --git a/launcher/updater/Makefile b/launcher/updater/Makefile
+new file mode 100644
+index 0000000..a3962c7
+--- /dev/null
++++ b/launcher/updater/Makefile
+@@ -0,0 +1,41 @@
++# mbedTLS (our config) as a static library, plus the Dolphin test ELF.
++#   make            -> libmbedtls_rynnoo.a, test/updater_test.elf
++include $(DEVKITPPC)/wii_rules
++
++MBEDTLS ?= $(HOME)/riiv/mbedtls
++HERE := $(CURDIR)
++CFLAGS := -O2 -Wall -mrvl -mcpu=750 -meabi -mhard-float -DGEKKO \
++	-I$(HERE) -I$(MBEDTLS)/include -I$(DEVKITPRO)/libogc/include -I$(DEVKITPRO)/portlibs/ppc/include \
++	'-DMBEDTLS_CONFIG_FILE="mbedtls_config.h"'
++
++MBED_SRC := $(wildcard $(MBEDTLS)/library/*.c)
++MBED_OBJ := $(patsubst $(MBEDTLS)/library/%.c,build/mbedtls/%.o,$(MBED_SRC))
++
++all: libmbedtls_rynnoo.a test/updater_test.elf
++
++build/mbedtls/%.o: $(MBEDTLS)/library/%.c mbedtls_config.h
++	@mkdir -p $(dir $@)
++	@$(CC) $(CFLAGS) -c $< -o $@
++
++libmbedtls_rynnoo.a: $(MBED_OBJ)
++	@rm -f $@
++	@$(AR) rcs $@ $^
++	@echo built $@
++
++build/updater.o: updater.c updater.h update_pubkey.h mbedtls_config.h
++	@mkdir -p build
++	$(CC) $(CFLAGS) -c $< -o $@
++
++build/test_main.o: test/test_main.c updater.h
++	@mkdir -p build
++	$(CC) $(CFLAGS) -c $< -o $@
++
++test/updater_test.elf: build/test_main.o build/updater.o libmbedtls_rynnoo.a
++	$(CC) -mrvl -mcpu=750 -meabi -mhard-float $^ -L$(DEVKITPRO)/libogc/lib/wii -L$(DEVKITPRO)/portlibs/ppc/lib \
++		-lmbedtls_rynnoo -lfat -lz -logc -lm -L. -o $@
++	@echo built $@
++
++clean:
++	rm -rf build libmbedtls_rynnoo.a test/updater_test.elf
++
++.PHONY: all clean
+diff --git a/launcher/updater/mbedtls_config.h b/launcher/updater/mbedtls_config.h
+new file mode 100644
+index 0000000..bd48601
+--- /dev/null
++++ b/launcher/updater/mbedtls_config.h
+@@ -0,0 +1,65 @@
++/* mbedTLS 2.28 config for the Wii updater: a TLS 1.2 client for GitHub and ECDSA P-256
++ * verification of the signed update manifest. The server certificate is not checked
++ * (no clock, no CA store): the update itself is trusted only by its signature. */
++#ifndef RYNNOO_MBEDTLS_CONFIG_H
++#define RYNNOO_MBEDTLS_CONFIG_H
++
++#define MBEDTLS_HAVE_ASM
++#define MBEDTLS_NO_PLATFORM_ENTROPY
++#define MBEDTLS_ENTROPY_HARDWARE_ALT
++#define MBEDTLS_PLATFORM_C
++
++#define MBEDTLS_CIPHER_MODE_CBC
++#define MBEDTLS_REMOVE_ARC4_CIPHERSUITES
++#define MBEDTLS_REMOVE_3DES_CIPHERSUITES
++#define MBEDTLS_ECP_DP_SECP256R1_ENABLED
++#define MBEDTLS_ECP_DP_SECP384R1_ENABLED
++#define MBEDTLS_ECP_DP_CURVE25519_ENABLED
++#define MBEDTLS_ECP_NIST_OPTIM
++#define MBEDTLS_KEY_EXCHANGE_ECDHE_RSA_ENABLED
++#define MBEDTLS_KEY_EXCHANGE_ECDHE_ECDSA_ENABLED
++#define MBEDTLS_PKCS1_V15
++#define MBEDTLS_PKCS1_V21
++#define MBEDTLS_SSL_ENCRYPT_THEN_MAC
++#define MBEDTLS_SSL_EXTENDED_MASTER_SECRET
++#define MBEDTLS_SSL_PROTO_TLS1_2
++#define MBEDTLS_SSL_SERVER_NAME_INDICATION
++#define MBEDTLS_SSL_MAX_FRAGMENT_LENGTH
++
++#define MBEDTLS_AES_C
++#define MBEDTLS_AES_ROM_TABLES
++#define MBEDTLS_ASN1_PARSE_C
++#define MBEDTLS_ASN1_WRITE_C
++#define MBEDTLS_BASE64_C
++#define MBEDTLS_BIGNUM_C
++#define MBEDTLS_CHACHA20_C
++#define MBEDTLS_CHACHAPOLY_C
++#define MBEDTLS_POLY1305_C
++#define MBEDTLS_CIPHER_C
++#define MBEDTLS_CTR_DRBG_C
++#define MBEDTLS_ECDH_C
++#define MBEDTLS_ECDSA_C
++#define MBEDTLS_ECP_C
++#define MBEDTLS_ENTROPY_C
++#define MBEDTLS_GCM_C
++#define MBEDTLS_MD_C
++#define MBEDTLS_OID_C
++#define MBEDTLS_PEM_PARSE_C
++#define MBEDTLS_PK_C
++#define MBEDTLS_PK_PARSE_C
++#define MBEDTLS_RSA_C
++#define MBEDTLS_SHA1_C
++#define MBEDTLS_SHA256_C
++#define MBEDTLS_SHA512_C
++#define MBEDTLS_SSL_CLI_C
++#define MBEDTLS_SSL_TLS_C
++#define MBEDTLS_X509_USE_C
++#define MBEDTLS_X509_CRT_PARSE_C
++
++/* GitHub sends full 16 KB records; our own records are small requests. */
++#define MBEDTLS_SSL_IN_CONTENT_LEN 16384
++#define MBEDTLS_SSL_OUT_CONTENT_LEN 4096
++
++#include "mbedtls/check_config.h"
++
++#endif
+diff --git a/launcher/updater/test/test_main.c b/launcher/updater/test/test_main.c
+new file mode 100644
+index 0000000..55d102f
+--- /dev/null
++++ b/launcher/updater/test/test_main.c
+@@ -0,0 +1,128 @@
++/* Dolphin test for the updater: TLS fetches from GitHub, the signed manifest, and a local
++ * extraction. Logs to sd:/updater_test.log, then powers off (Dolphin syncs the SD folder). */
++#include <gccore.h>
++#include <fat.h>
++#include <fcntl.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <ogc/lwp_watchdog.h>
++
++#include "updater.h"
++
++static FILE* logf;
++#define LOG(...) do { printf(__VA_ARGS__); if (logf) { fprintf(logf, __VA_ARGS__); fflush(logf); } } while (0)
++
++static int fs_open(const char* p, int w) { return w ? open(p, O_WRONLY | O_CREAT | O_TRUNC, 0666) : open(p, O_RDONLY); }
++static int fs_read(int fd, void* b, int n) { return read(fd, b, n); }
++static int fs_write(int fd, const void* b, int n) { return write(fd, b, n); }
++static int fs_seek(int fd, u32 o) { return lseek(fd, o, SEEK_SET) < 0 ? -1 : 0; }
++static int fs_close(int fd) { return close(fd); }
++static int fs_mkdir(const char* p) { return mkdir(p, 0777); }
++static int fs_remove(const char* p) { return unlink(p); }
++static const update_fs fs = {fs_open, fs_read, fs_write, fs_seek, fs_close, fs_mkdir, fs_remove};
++
++static void progress(int phase, u32 done, u32 total)
++{
++	if (phase == 1 && (done == total || done % 20 == 0))
++		LOG("  extract %u/%u\n", done, total);
++}
++
++static u32 ms_since(u64 t) { return diff_msec(t, gettime()); }
++
++int main(void)
++{
++	static char buf[65536];
++	char err[256] = "", ver[32];
++	update_info info;
++	u64 t;
++	int n, r;
++	struct stat st;
++
++	VIDEO_Init();
++	GXRModeObj* mode = VIDEO_GetPreferredMode(NULL);
++	void* xfb = MEM_K0_TO_K1(SYS_AllocateFramebuffer(mode));
++	console_init(xfb, 20, 20, mode->fbWidth, mode->xfbHeight, mode->fbWidth * VI_DISPLAY_PIX_SZ);
++	VIDEO_Configure(mode);
++	VIDEO_SetNextFramebuffer(xfb);
++	VIDEO_SetBlack(false);
++	VIDEO_Flush();
++
++	if (!fatInitDefault()) {
++		printf("no SD\n");
++		goto end;
++	}
++	logf = fopen("sd:/updater_test.log", "w");
++	LOG("updater test\n");
++
++	t = gettime();
++	r = update_net_init();
++	LOG("net_init %d (%u ms)\n", r, ms_since(t));
++	if (r < 0)
++		goto end;
++
++	t = gettime();
++	n = update_http_get_mem("https://github.com/Rynnoo/nsmbw-practice-releases/raw/main/README.md",
++	                        (u8*)buf, sizeof(buf) - 1, err, sizeof(err));
++	if (n >= 0)
++		buf[n] = 0;
++	LOG("redirected GET %d (%u ms) err='%s' start='%.30s'\n", n, ms_since(t), n < 0 ? err : "", n > 0 ? buf : "");
++
++	t = gettime();
++	err[0] = 0;
++	r = update_check("V0", &info, err, sizeof(err));
++	LOG("update_check %d (%u ms) err='%s' version='%s'\n", r, ms_since(t), err, info.version);
++	if (r > 0) {
++		t = gettime();
++		mkdir("sd:/live", 0777);
++		err[0] = 0;
++		r = update_install(&info, &fs, "sd:/live/", progress, err, sizeof(err));
++		LOG("update_install %d (%u ms) err='%s'\n", r, ms_since(t), err);
++	}
++
++	/* local: a manifest and ZIP prepared on the PC */
++	n = -1;
++	{
++		int fd = open("sd:/test/latest.txt", O_RDONLY);
++		if (fd >= 0) {
++			n = read(fd, buf, sizeof(buf) - 1);
++			close(fd);
++		}
++	}
++	if (n > 0) {
++		static char copy[65536];  /* the parser cuts its buffer up */
++		memcpy(copy, buf, n);
++		err[0] = 0;
++		r = update_parse_manifest(copy, n, "V3.2.7", &info, err, sizeof(err));
++		LOG("local manifest %d err='%s' version='%s' size=%u\n", r, err, info.version, info.size);
++		memcpy(copy, buf, n);
++		r = update_parse_manifest(copy, n, "V3.2.8", &info, err, sizeof(err));
++		LOG("local manifest same version %d\n", r);
++		memcpy(copy, buf, n);
++		copy[strstr(copy, "size ") - copy + 5] ^= 1;
++		r = update_parse_manifest(copy, n, "V0", &info, err, sizeof(err));
++		LOG("tampered manifest %d err='%s'\n", r, err);
++	}
++	if (!stat("sd:/test/update.zip", &st)) {
++		t = gettime();
++		mkdir("sd:/out", 0777);
++		err[0] = 0;
++		r = update_extract(&fs, "sd:/out/", "sd:/test/update.zip", st.st_size, progress, err, sizeof(err));
++		LOG("local extract %d (%u ms) err='%s'\n", r, ms_since(t), err);
++	}
++	update_installed_version(&fs, "sd:/live/", ver, sizeof(ver));
++	LOG("installed version (live) %s\n", ver);
++	LOG("cmp %d %d %d %d\n", update_version_cmp("V3.2.9", "V3.2.8"), update_version_cmp("V3.2.8", "V3.2.8"),
++	    update_version_cmp("V3.10.0", "V3.9.9"), update_version_cmp("V0", "V3.2.8"));
++	update_net_deinit();
++
++end:
++	LOG("done\n");
++	if (logf)
++		fclose(logf);
++	fatUnmount("sd:");
++	SYS_ResetSystem(SYS_POWEROFF, 0, 0);
++	return 0;
++}
+diff --git a/launcher/updater/update_pubkey.h b/launcher/updater/update_pubkey.h
+new file mode 100644
+index 0000000..d57e243
+--- /dev/null
++++ b/launcher/updater/update_pubkey.h
+@@ -0,0 +1,11 @@
++/* Public half of the update signing key (scripts/update_sign.py). */
++static const unsigned char update_pubkey_der[] = {
++	0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02,
++	0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03,
++	0x42, 0x00, 0x04, 0x84, 0x3f, 0xb2, 0x37, 0xed, 0xa7, 0xae, 0x19, 0x93,
++	0x81, 0xbf, 0x49, 0x31, 0x36, 0x3a, 0xb6, 0xa3, 0xee, 0x2c, 0x83, 0x65,
++	0x6b, 0x1a, 0x1f, 0x1f, 0x59, 0x6a, 0x63, 0xcc, 0x48, 0xe0, 0x56, 0x66,
++	0xbb, 0xe9, 0xf8, 0x30, 0xb1, 0x4a, 0xb3, 0xd9, 0x37, 0x2b, 0xad, 0x4c,
++	0x20, 0x7a, 0x75, 0x35, 0x04, 0x35, 0x16, 0xb2, 0x73, 0x12, 0x4e, 0xa5,
++	0xcd, 0x31, 0x26, 0xf9, 0x15, 0x17, 0x66
++};
+diff --git a/launcher/updater/updater.c b/launcher/updater/updater.c
+new file mode 100644
+index 0000000..2ffacfe
+--- /dev/null
++++ b/launcher/updater/updater.c
+@@ -0,0 +1,819 @@
++#include "updater.h"
++
++#include <errno.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <strings.h>
++#include <unistd.h>
++#include <network.h>
++#include <ogc/lwp_watchdog.h>
++#include <zlib.h>
++
++#include "mbedtls/ctr_drbg.h"
++#include "mbedtls/entropy.h"
++#include "mbedtls/pk.h"
++#include "mbedtls/sha256.h"
++#include "mbedtls/ssl.h"
++
++#include "update_pubkey.h"
++
++#ifndef POLLIN
++#define POLLIN 0x0001
++#endif
++
++#define TIMEOUT_MS 8000
++#define URL_MAX 2048
++#define RELEASE_PREFIX "https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/"
++
++static void seterr(char* err, int errlen, const char* fmt, ...)
++{
++	va_list ap;
++	if (!err || errlen <= 0)
++		return;
++	va_start(ap, fmt);
++	vsnprintf(err, errlen, fmt, ap);
++	va_end(ap);
++}
++
++/* ---- entropy: timebase jitter (the update is trusted by its signature, not by TLS) ---- */
++
++int mbedtls_hardware_poll(void* data, unsigned char* out, size_t len, size_t* olen)
++{
++	size_t i;
++	int k;
++	(void)data;
++	for (i = 0; i < len; i++) {
++		u32 acc = 0;
++		for (k = 0; k < 8; k++) {
++			u64 t = gettime();
++			volatile u32 spin = ((u32)t & 0x3f) + 8;
++			while (spin--)
++				;
++			acc = (acc << 5 | acc >> 27) ^ (u32)gettime() ^ (u32)(t >> 7);
++		}
++		out[i] = (u8)(acc ^ acc >> 8 ^ acc >> 16 ^ acc >> 24);
++	}
++	*olen = len;
++	return 0;
++}
++
++/* ---- network ---- */
++
++static int net_ready;
++
++int update_net_init(void)
++{
++	s32 ret;
++	int tries = 0;
++	if (net_ready)
++		return 0;
++	while ((ret = net_init()) == -EAGAIN && tries++ < 1500)
++		usleep(10000);
++	if (ret < 0)
++		return ret;
++	net_ready = 1;
++	return 0;
++}
++
++void update_net_deinit(void)
++{
++	if (net_ready)
++		net_deinit();
++	net_ready = 0;
++}
++
++typedef struct {
++	s32 sock;
++	mbedtls_ssl_context ssl;
++	mbedtls_ssl_config conf;
++	mbedtls_ctr_drbg_context drbg;
++	mbedtls_entropy_context entropy;
++} tls_conn;
++
++static int bio_send(void* ctx, const unsigned char* buf, size_t len)
++{
++	s32 r = net_send(*(s32*)ctx, buf, len > 4096 ? 4096 : len, 0);
++	return r < 0 ? MBEDTLS_ERR_SSL_INTERNAL_ERROR : r;
++}
++
++static int bio_recv(void* ctx, unsigned char* buf, size_t len)
++{
++	struct pollsd p;
++	s32 r;
++	p.socket = *(s32*)ctx;
++	p.events = POLLIN;
++	p.revents = 0;
++	r = net_poll(&p, 1, TIMEOUT_MS);
++	if (r == 0)
++		return MBEDTLS_ERR_SSL_TIMEOUT;
++	if (r < 0)
++		return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
++	r = net_recv(*(s32*)ctx, buf, len > 8192 ? 8192 : len, 0);
++	return r < 0 ? MBEDTLS_ERR_SSL_INTERNAL_ERROR : r;
++}
++
++static void tls_close(tls_conn* c)
++{
++	if (c->sock >= 0) {
++		mbedtls_ssl_close_notify(&c->ssl);
++		net_close(c->sock);
++		c->sock = -1;
++	}
++	mbedtls_ssl_free(&c->ssl);
++	mbedtls_ssl_config_free(&c->conf);
++	mbedtls_ctr_drbg_free(&c->drbg);
++	mbedtls_entropy_free(&c->entropy);
++}
++
++static int tls_open(tls_conn* c, const char* host, char* err, int errlen)
++{
++	struct hostent* he;
++	struct sockaddr_in sa;
++	int r;
++
++	memset(c, 0, sizeof(*c));
++	c->sock = -1;
++	mbedtls_ssl_init(&c->ssl);
++	mbedtls_ssl_config_init(&c->conf);
++	mbedtls_ctr_drbg_init(&c->drbg);
++	mbedtls_entropy_init(&c->entropy);
++
++	he = net_gethostbyname(host);
++	if (!he || he->h_addrtype != AF_INET || !he->h_addr_list || !he->h_addr_list[0]) {
++		seterr(err, errlen, "Can't find %s (no internet?)", host);
++		return -1;
++	}
++	memset(&sa, 0, sizeof(sa));
++	sa.sin_len = sizeof(sa);
++	sa.sin_family = AF_INET;
++	sa.sin_port = htons(443);
++	memcpy(&sa.sin_addr, he->h_addr_list[0], sizeof(sa.sin_addr));
++	c->sock = net_socket(AF_INET, SOCK_STREAM, IPPROTO_IP);
++	if (c->sock < 0) {
++		seterr(err, errlen, "No socket (%d)", c->sock);
++		return -1;
++	}
++	r = net_connect(c->sock, (struct sockaddr*)&sa, sizeof(sa));
++	if (r < 0) {
++		seterr(err, errlen, "Can't connect to %s (%d)", host, r);
++		return -1;
++	}
++
++	if ((r = mbedtls_ctr_drbg_seed(&c->drbg, mbedtls_entropy_func, &c->entropy, (const u8*)"rynnoo", 6)) ||
++	    (r = mbedtls_ssl_config_defaults(&c->conf, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM,
++	                                     MBEDTLS_SSL_PRESET_DEFAULT))) {
++		seterr(err, errlen, "TLS setup failed (-0x%04x)", -r);
++		return -1;
++	}
++	mbedtls_ssl_conf_authmode(&c->conf, MBEDTLS_SSL_VERIFY_NONE);
++	mbedtls_ssl_conf_rng(&c->conf, mbedtls_ctr_drbg_random, &c->drbg);
++	if ((r = mbedtls_ssl_setup(&c->ssl, &c->conf)) || (r = mbedtls_ssl_set_hostname(&c->ssl, host))) {
++		seterr(err, errlen, "TLS setup failed (-0x%04x)", -r);
++		return -1;
++	}
++	mbedtls_ssl_set_bio(&c->ssl, &c->sock, bio_send, bio_recv, NULL);
++	while ((r = mbedtls_ssl_handshake(&c->ssl)) != 0) {
++		if (r != MBEDTLS_ERR_SSL_WANT_READ && r != MBEDTLS_ERR_SSL_WANT_WRITE) {
++			seterr(err, errlen, "TLS handshake with %s failed (-0x%04x)", host, -r);
++			return -1;
++		}
++	}
++	return 0;
++}
++
++static int tls_write_all(tls_conn* c, const char* s, int n)
++{
++	while (n > 0) {
++		int r = mbedtls_ssl_write(&c->ssl, (const u8*)s, n);
++		if (r == MBEDTLS_ERR_SSL_WANT_READ || r == MBEDTLS_ERR_SSL_WANT_WRITE)
++			continue;
++		if (r <= 0)
++			return -1;
++		s += r;
++		n -= r;
++	}
++	return 0;
++}
++
++/* > 0 bytes, 0 at the end of the stream, < 0 on error */
++static int tls_read(tls_conn* c, u8* buf, int len)
++{
++	for (;;) {
++		int r = mbedtls_ssl_read(&c->ssl, buf, len);
++		if (r == MBEDTLS_ERR_SSL_WANT_READ || r == MBEDTLS_ERR_SSL_WANT_WRITE)
++			continue;
++		if (r == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY)
++			return 0;
++		return r;
++	}
++}
++
++/* ---- HTTP/1.1 GET with redirects ---- */
++
++typedef int (*sink_fn)(void* ctx, const u8* data, int len);
++
++typedef struct {
++	tls_conn conn;
++	u8 buf[4096];
++	int pos, len;
++	char url[URL_MAX];
++	char location[URL_MAX];
++	char line[URL_MAX + 64];
++	char req[URL_MAX + 256];
++	u8 body[8192];
++} http_state;
++
++static int rd_byte(http_state* h)
++{
++	if (h->pos == h->len) {
++		int n = tls_read(&h->conn, h->buf, sizeof(h->buf));
++		if (n <= 0)
++			return -1;
++		h->pos = 0;
++		h->len = n;
++	}
++	return h->buf[h->pos++];
++}
++
++/* length of the line (0: empty line), -1 on error */
++static int rd_line(http_state* h)
++{
++	int n = 0;
++	for (;;) {
++		int ch = rd_byte(h);
++		if (ch < 0)
++			return -1;
++		if (ch == '\n')
++			break;
++		if (ch != '\r' && n < (int)sizeof(h->line) - 1)
++			h->line[n++] = (char)ch;
++	}
++	h->line[n] = 0;
++	return n;
++}
++
++static int rd_data(http_state* h, u8* out, int len)
++{
++	if (h->pos < h->len) {
++		int n = h->len - h->pos;
++		if (n > len)
++			n = len;
++		memcpy(out, h->buf + h->pos, n);
++		h->pos += n;
++		return n;
++	}
++	return tls_read(&h->conn, out, len);
++}
++
++static int read_body(http_state* h, int chunked, long clen, sink_fn sink, void* ctx, char* err, int errlen)
++{
++	long left;
++	if (chunked) {
++		for (;;) {
++			if (rd_line(h) < 0)
++				goto dropped;
++			left = strtol(h->line, NULL, 16);
++			if (left <= 0)
++				return 0;
++			while (left > 0) {
++				int n = rd_data(h, h->body, left < (long)sizeof(h->body) ? (int)left : (int)sizeof(h->body));
++				if (n <= 0)
++					goto dropped;
++				if (sink(ctx, h->body, n) < 0)
++					return -1;
++				left -= n;
++			}
++			if (rd_line(h) < 0)
++				goto dropped;
++		}
++	}
++	left = clen;
++	while (left != 0) {
++		int want = sizeof(h->body);
++		int n;
++		if (left > 0 && left < want)
++			want = (int)left;
++		n = rd_data(h, h->body, want);
++		if (n == 0 && clen < 0)
++			return 0;
++		if (n <= 0)
++			goto dropped;
++		if (sink(ctx, h->body, n) < 0)
++			return -1;
++		if (left > 0)
++			left -= n;
++	}
++	return 0;
++dropped:
++	seterr(err, errlen, "Download interrupted");
++	return -1;
++}
++
++static int http_get(const char* url, sink_fn sink, void* ctx, char* err, int errlen)
++{
++	int hop, ret = -1;
++	http_state* h = (http_state*)malloc(sizeof(http_state));
++	if (!h) {
++		seterr(err, errlen, "Out of memory");
++		return -1;
++	}
++	snprintf(h->url, sizeof(h->url), "%s", url);
++	for (hop = 0; hop < 6; hop++) {
++		char host[128];
++		const char *hs, *path;
++		int n, status = 0, chunked = 0;
++		long clen = -1;
++
++		if (strncmp(h->url, "https://", 8)) {
++			seterr(err, errlen, "Bad URL");
++			break;
++		}
++		hs = h->url + 8;
++		path = strchr(hs, '/');
++		n = path ? (int)(path - hs) : (int)strlen(hs);
++		if (n <= 0 || n >= (int)sizeof(host)) {
++			seterr(err, errlen, "Bad URL");
++			break;
++		}
++		memcpy(host, hs, n);
++		host[n] = 0;
++		if (!path)
++			path = "/";
++
++		if (tls_open(&h->conn, host, err, errlen)) {
++			tls_close(&h->conn);
++			break;
++		}
++		h->pos = h->len = 0;
++		h->location[0] = 0;
++		n = snprintf(h->req, sizeof(h->req),
++		             "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: RynnooPracticeMod-Wii\r\n"
++		             "Accept-Encoding: identity\r\nConnection: close\r\n\r\n", path, host);
++		if (n >= (int)sizeof(h->req) || tls_write_all(&h->conn, h->req, n) ||
++		    rd_line(h) < 0 || sscanf(h->line, "HTTP/%*s %d", &status) != 1) {
++			seterr(err, errlen, "No reply from %s", host);
++			tls_close(&h->conn);
++			break;
++		}
++		while ((n = rd_line(h)) > 0) {
++			if (!strncasecmp(h->line, "Content-Length:", 15))
++				clen = strtol(h->line + 15, NULL, 10);
++			else if (!strncasecmp(h->line, "Transfer-Encoding:", 18) && strstr(h->line + 18, "chunked"))
++				chunked = 1;
++			else if (!strncasecmp(h->line, "Location:", 9)) {
++				const char* v = h->line + 9;
++				while (*v == ' ')
++					v++;
++				snprintf(h->location, sizeof(h->location), "%s", v);
++			}
++		}
++		if (n < 0) {
++			seterr(err, errlen, "No reply from %s", host);
++			tls_close(&h->conn);
++			break;
++		}
++		if (status >= 300 && status < 400 && h->location[0]) {
++			tls_close(&h->conn);
++			if (h->location[0] == '/')
++				snprintf(h->url, sizeof(h->url), "https://%s%s", host, h->location);
++			else
++				snprintf(h->url, sizeof(h->url), "%s", h->location);
++			continue;
++		}
++		if (status != 200) {
++			seterr(err, errlen, "%s answered HTTP %d", host, status);
++			tls_close(&h->conn);
++			break;
++		}
++		ret = read_body(h, chunked, clen, sink, ctx, err, errlen);
++		tls_close(&h->conn);
++		goto done;
++	}
++	if (hop == 6)
++		seterr(err, errlen, "Too many redirects");
++done:
++	free(h);
++	return ret;
++}
++
++typedef struct {
++	u8* buf;
++	int cap, len;
++} mem_sink;
++
++static int mem_sink_fn(void* ctx, const u8* data, int len)
++{
++	mem_sink* m = (mem_sink*)ctx;
++	if (m->len + len > m->cap)
++		return -1;
++	memcpy(m->buf + m->len, data, len);
++	m->len += len;
++	return 0;
++}
++
++int update_http_get_mem(const char* url, u8* buf, int cap, char* err, int errlen)
++{
++	mem_sink m;
++	m.buf = buf;
++	m.cap = cap;
++	m.len = 0;
++	if (http_get(url, mem_sink_fn, &m, err, errlen) < 0) {
++		if (m.len == cap)
++			seterr(err, errlen, "Reply too big");
++		return -1;
++	}
++	return m.len;
++}
++
++/* ---- manifest ---- */
++
++static int unhex(const char* s, u8* out, int max)
++{
++	int n = 0;
++	while (s[0] && s[1] && n < max) {
++		unsigned v;
++		if (sscanf(s, "%2x", &v) != 1)
++			break;
++		out[n++] = (u8)v;
++		s += 2;
++	}
++	return n;
++}
++
++int update_version_cmp(const char* a, const char* b)
++{
++	while (*a && (*a < '0' || *a > '9'))
++		a++;
++	while (*b && (*b < '0' || *b > '9'))
++		b++;
++	while (*a || *b) {
++		long x = strtol(a, (char**)&a, 10), y = strtol(b, (char**)&b, 10);
++		if (x != y)
++			return x < y ? -1 : 1;
++		if (*a == '.')
++			a++;
++		if (*b == '.')
++			b++;
++		if ((*a && (*a < '0' || *a > '9')) || (*b && (*b < '0' || *b > '9')))
++			break;
++	}
++	return 0;
++}
++
++static int verify_signature(const u8* data, int len, const u8* sig, int siglen)
++{
++	u8 hash[32];
++	mbedtls_pk_context pk;
++	int r;
++	mbedtls_sha256_ret(data, len, hash, 0);
++	mbedtls_pk_init(&pk);
++	r = mbedtls_pk_parse_public_key(&pk, update_pubkey_der, sizeof(update_pubkey_der));
++	if (!r)
++		r = mbedtls_pk_verify(&pk, MBEDTLS_MD_SHA256, hash, sizeof(hash), sig, siglen);
++	mbedtls_pk_free(&pk);
++	return r;
++}
++
++int update_check(const char* installed, update_info* info, char* err, int errlen)
++{
++	int n, r = -1;
++	char* text = (char*)malloc(4096);
++	memset(info, 0, sizeof(*info));
++	if (!text) {
++		seterr(err, errlen, "Out of memory");
++		return -1;
++	}
++	n = update_http_get_mem(UPDATE_MANIFEST_URL, (u8*)text, 4095, err, errlen);
++	if (n >= 0)
++		r = update_parse_manifest(text, n, installed, info, err, errlen);
++	free(text);
++	return r;
++}
++
++int update_parse_manifest(char* text, int n, const char* installed, update_info* info, char* err, int errlen)
++{
++	char *sigline, *line, *save = NULL;
++	u8 sig[128];
++	int siglen, signed_len, have = 0;
++
++	memset(info, 0, sizeof(*info));
++	text[n] = 0;
++	sigline = strstr(text, "\nsig ");
++	if (!sigline) {
++		seterr(err, errlen, "Update info is not signed");
++		return -1;
++	}
++	signed_len = (int)(sigline - text) + 1;
++	siglen = unhex(sigline + 5, sig, sizeof(sig));
++	if (siglen < 8 || verify_signature((const u8*)text, signed_len, sig, siglen)) {
++		seterr(err, errlen, "Update info has a bad signature");
++		return -1;
++	}
++	text[signed_len] = 0;
++	for (line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
++		char* v = strchr(line, ' ');
++		if (!v)
++			continue;
++		*v++ = 0;
++		if (!strcmp(line, "rynnoo-update"))
++			have |= !strcmp(v, "1") ? 1 : 0;
++		else if (!strcmp(line, "version"))
++			snprintf(info->version, sizeof(info->version), "%s", v), have |= 2;
++		else if (!strcmp(line, "url"))
++			snprintf(info->url, sizeof(info->url), "%s", v), have |= 4;
++		else if (!strcmp(line, "size"))
++			info->size = strtoul(v, NULL, 10), have |= 8;
++		else if (!strcmp(line, "sha256") && unhex(v, info->sha256, 32) == 32)
++			have |= 16;
++	}
++	if (have != 31 || strncmp(info->url, RELEASE_PREFIX, strlen(RELEASE_PREFIX)) || !info->size) {
++		seterr(err, errlen, "Update info is incomplete");
++		return -1;
++	}
++	return update_version_cmp(info->version, installed) > 0;
++}
++
++/* ---- install ---- */
++
++static void join(char* out, int cap, const char* root, const char* rel)
++{
++	snprintf(out, cap, "%s%s", root, rel);
++}
++
++static void mkdirs(const update_fs* fs, const char* root, const char* rel, int include_last)
++{
++	char path[512];
++	int i, n = (int)strlen(rel);
++	for (i = 0; i < n; i++) {
++		if (rel[i] == '/' || (include_last && i == n - 1)) {
++			char part[512];
++			int len = rel[i] == '/' ? i : i + 1;
++			if (len <= 0 || len >= (int)sizeof(part))
++				continue;
++			memcpy(part, rel, len);
++			part[len] = 0;
++			join(path, sizeof(path), root, part);
++			fs->mkdir(path);
++		}
++	}
++}
++
++typedef struct {
++	const update_fs* fs;
++	int fd;
++	mbedtls_sha256_context sha;
++	u32 done, total;
++	void (*progress)(int, u32, u32);
++	char* err;
++	int errlen;
++} file_sink;
++
++static int file_sink_fn(void* ctx, const u8* data, int len)
++{
++	file_sink* f = (file_sink*)ctx;
++	if (f->done + len > f->total) {
++		seterr(f->err, f->errlen, "Download is bigger than expected");
++		return -1;
++	}
++	if (f->fs->write(f->fd, data, len) != len) {
++		seterr(f->err, f->errlen, "Can't write to the SD card (full or locked?)");
++		return -1;
++	}
++	mbedtls_sha256_update_ret(&f->sha, data, len);
++	f->done += len;
++	if (f->progress)
++		f->progress(0, f->done, f->total);
++	return 0;
++}
++
++static u32 le16(const u8* p) { return p[0] | p[1] << 8; }
++static u32 le32(const u8* p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
++
++static int safe_name(const char* name)
++{
++	static const char* const allowed[] = {"RynnooPracticeMod/", "riivolution/", "apps/RynnooPracticeMod/"};
++	unsigned i;
++	if (strstr(name, "..") || strchr(name, '\\') || strchr(name, ':'))
++		return 0;
++	for (i = 0; i < sizeof(allowed) / sizeof(allowed[0]); i++)
++		if (!strncmp(name, allowed[i], strlen(allowed[i])))
++			return 1;
++	return 0;
++}
++
++static int extract_entry(const update_fs* fs, int zfd, u32 data_off, u32 method, u32 csize, u32 usize, u32 crc,
++                         const char* path, u8* in, u8* out, int bufsize)
++{
++	int ofd, ok = -1;
++	u32 left = csize, got = 0, sum = crc32(0, NULL, 0);
++	z_stream z;
++	int zinit = 0;
++
++	if (method != 0 && method != 8)
++		return -1;
++	if (fs->seek(zfd, data_off) < 0)
++		return -1;
++	ofd = fs->open(path, 1);
++	if (ofd < 0)
++		return -1;
++	if (method == 8) {
++		memset(&z, 0, sizeof(z));
++		if (inflateInit2(&z, -MAX_WBITS) != Z_OK)
++			goto out;
++		zinit = 1;
++	}
++	while (left > 0) {
++		int n = left < (u32)bufsize ? (int)left : bufsize;
++		if (fs->read(zfd, in, n) != n)
++			goto out;
++		left -= n;
++		if (method == 0) {
++			if (fs->write(ofd, in, n) != n)
++				goto out;
++			sum = crc32(sum, in, n);
++			got += n;
++			continue;
++		}
++		z.next_in = in;
++		z.avail_in = n;
++		while (z.avail_in > 0) {
++			int zr, produced;
++			z.next_out = out;
++			z.avail_out = bufsize;
++			zr = inflate(&z, Z_NO_FLUSH);
++			if (zr != Z_OK && zr != Z_STREAM_END)
++				goto out;
++			produced = bufsize - z.avail_out;
++			if (produced && fs->write(ofd, out, produced) != produced)
++				goto out;
++			sum = crc32(sum, out, produced);
++			got += produced;
++			if (zr == Z_STREAM_END)
++				break;
++		}
++	}
++	ok = (got == usize && sum == crc) ? 0 : -1;
++out:
++	if (zinit)
++		inflateEnd(&z);
++	fs->close(ofd);
++	return ok;
++}
++
++int update_extract(const update_fs* fs, const char* root, const char* zippath, u32 zipsize,
++                   void (*progress)(int, u32, u32), char* err, int errlen)
++{
++	enum { BUF = 32768 };
++	int zfd, ret = -1;
++	u32 tail, i, cdsize, cdoff, entries, e, pos;
++	u8 *t = NULL, *cd = NULL, *in = NULL, *out = NULL;
++	char name[256], path[512];
++
++	zfd = fs->open(zippath, 0);
++	if (zfd < 0) {
++		seterr(err, errlen, "Can't open the download");
++		return -1;
++	}
++	tail = zipsize < 65557 ? zipsize : 65557;
++	t = (u8*)malloc(tail);
++	in = (u8*)malloc(BUF);
++	out = (u8*)malloc(BUF);
++	if (!t || !in || !out || fs->seek(zfd, zipsize - tail) < 0 || fs->read(zfd, t, tail) != (int)tail)
++		goto bad;
++	for (i = tail - 22 + 1; i-- > 0;)
++		if (le32(t + i) == 0x06054b50)
++			break;
++	if (i == (u32)-1)
++		goto bad;
++	entries = le16(t + i + 10);
++	cdsize = le32(t + i + 12);
++	cdoff = le32(t + i + 16);
++	if (cdoff + cdsize > zipsize)
++		goto bad;
++	cd = (u8*)malloc(cdsize);
++	if (!cd || fs->seek(zfd, cdoff) < 0 || fs->read(zfd, cd, cdsize) != (int)cdsize)
++		goto bad;
++
++	for (e = 0, pos = 0; e < entries; e++) {
++		const u8* p = cd + pos;
++		u32 method, crc, csize, usize, nlen, lho;
++		u8 lh[30];
++		if (pos + 46 > cdsize || le32(p) != 0x02014b50)
++			goto bad;
++		method = le16(p + 10);
++		crc = le32(p + 16);
++		csize = le32(p + 20);
++		usize = le32(p + 24);
++		nlen = le16(p + 28);
++		lho = le32(p + 42);
++		pos += 46 + nlen + le16(p + 30) + le16(p + 32);
++		if (pos > cdsize || nlen == 0 || nlen >= sizeof(name))
++			goto bad;
++		memcpy(name, p + 46, nlen);
++		name[nlen] = 0;
++		if (!safe_name(name)) {
++			seterr(err, errlen, "Update has an unexpected file: %s", name);
++			goto fail;
++		}
++		if (name[nlen - 1] == '/') {
++			mkdirs(fs, root, name, 0);
++			continue;
++		}
++		if (!strcmp(name, UPDATE_VERSION_FILE))
++			continue;  /* written last, once everything else is in place */
++		if (fs->seek(zfd, lho) < 0 || fs->read(zfd, lh, 30) != 30 || le32(lh) != 0x04034b50)
++			goto bad;
++		mkdirs(fs, root, name, 0);
++		join(path, sizeof(path), root, name);
++		if (extract_entry(fs, zfd, lho + 30 + le16(lh + 26) + le16(lh + 28), method, csize, usize, crc,
++		                  path, in, out, BUF)) {
++			seterr(err, errlen, "Can't write %s", name);
++			goto fail;
++		}
++		if (progress)
++			progress(1, e + 1, entries);
++	}
++	ret = 0;
++	goto fail;
++bad:
++	seterr(err, errlen, "The download is damaged");
++fail:
++	fs->close(zfd);
++	free(t);
++	free(cd);
++	free(in);
++	free(out);
++	return ret;
++}
++
++int update_install(const update_info* info, const update_fs* fs, const char* root,
++                   void (*progress)(int phase, u32 done, u32 total), char* err, int errlen)
++{
++	char zippath[512], vpath[512];
++	u8 hash[32];
++	file_sink f;
++	int r, fd;
++
++	join(zippath, sizeof(zippath), root, UPDATE_TEMP_ZIP);
++	memset(&f, 0, sizeof(f));
++	f.fs = fs;
++	f.total = info->size;
++	f.progress = progress;
++	f.err = err;
++	f.errlen = errlen;
++	f.fd = fs->open(zippath, 1);
++	if (f.fd < 0) {
++		seterr(err, errlen, "Can't write to the SD card (full or locked?)");
++		return -1;
++	}
++	mbedtls_sha256_init(&f.sha);
++	mbedtls_sha256_starts_ret(&f.sha, 0);
++	r = http_get(info->url, file_sink_fn, &f, err, errlen);
++	fs->close(f.fd);
++	mbedtls_sha256_finish_ret(&f.sha, hash);
++	mbedtls_sha256_free(&f.sha);
++	if (r == 0 && (f.done != info->size || memcmp(hash, info->sha256, 32))) {
++		seterr(err, errlen, "The download is damaged");
++		r = -1;
++	}
++	if (r == 0)
++		r = update_extract(fs, root, zippath, info->size, progress, err, errlen);
++	fs->remove(zippath);
++	if (r)
++		return r;
++
++	mkdirs(fs, root, UPDATE_VERSION_FILE, 0);
++	join(vpath, sizeof(vpath), root, UPDATE_VERSION_FILE);
++	fd = fs->open(vpath, 1);
++	if (fd < 0) {
++		seterr(err, errlen, "Can't write the version file");
++		return -1;
++	}
++	fs->write(fd, info->version, strlen(info->version));
++	fs->write(fd, "\n", 1);
++	fs->close(fd);
++	return 0;
++}
++
++void update_installed_version(const update_fs* fs, const char* root, char* out, int outlen)
++{
++	char path[512];
++	int fd, n, i;
++	join(path, sizeof(path), root, UPDATE_VERSION_FILE);
++	snprintf(out, outlen, "V0");
++	fd = fs->open(path, 0);
++	if (fd < 0)
++		return;
++	n = fs->read(fd, out, outlen - 1);
++	fs->close(fd);
++	if (n <= 0) {
++		snprintf(out, outlen, "V0");
++		return;
++	}
++	out[n] = 0;
++	for (i = 0; i < n; i++)
++		if (out[i] == '\r' || out[i] == '\n' || out[i] == ' ')
++			out[i] = 0;
++}
+diff --git a/launcher/updater/updater.h b/launcher/updater/updater.h
+new file mode 100644
+index 0000000..a9f879e
+--- /dev/null
++++ b/launcher/updater/updater.h
+@@ -0,0 +1,68 @@
++/* Rynnoo's Practice Mod updater: a signed manifest on GitHub names the newest release ZIP;
++ * the ZIP is downloaded over TLS (mbedTLS), checked against the manifest's SHA-256 and
++ * extracted onto the SD card. */
++#ifndef RYNNOO_UPDATER_H
++#define RYNNOO_UPDATER_H
++
++#include <gctypes.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++#define UPDATE_MANIFEST_URL "https://raw.githubusercontent.com/Rynnoo/nsmbw-practice-releases/main/wii/latest.txt"
++#define UPDATE_VERSION_FILE "RynnooPracticeMod/version.txt"
++#define UPDATE_TEMP_ZIP "RynnooPracticeMod-update.zip"
++
++/* File access, so the launcher (Riivolution's file module) and the Dolphin test
++ * (libfat stdio) share the updater. Paths are absolute (root + relative path). */
++typedef struct {
++	int (*open)(const char* path, int write);  /* write: create/truncate; returns handle >= 0 */
++	int (*read)(int fd, void* buf, int len);
++	int (*write)(int fd, const void* buf, int len);
++	int (*seek)(int fd, u32 offset);  /* from the start */
++	int (*close)(int fd);
++	int (*mkdir)(const char* path);  /* ok if it exists */
++	int (*remove)(const char* path);
++} update_fs;
++
++typedef struct {
++	char version[32];
++	char url[384];
++	u32 size;
++	u8 sha256[32];
++} update_info;
++
++/* Brings the network up (once). < 0 on failure. */
++int update_net_init(void);
++void update_net_deinit(void);
++
++/* Fetches and verifies the manifest. 1: a newer version than `installed` is out,
++ * 0: up to date, < 0: error (message in err). */
++int update_check(const char* installed, update_info* info, char* err, int errlen);
++
++/* Downloads, verifies and extracts the update under `root` (e.g. "sd:/" or "/mnt/sd/"),
++ * then writes the version file. progress(done, total) is called while downloading
++ * (total = info->size) and extracting (bytes of the ZIP processed). 0 on success. */
++int update_install(const update_info* info, const update_fs* fs, const char* root,
++                   void (*progress)(int phase, u32 done, u32 total), char* err, int errlen);
++
++/* Reads the installed version ("V0" if there is none). */
++void update_installed_version(const update_fs* fs, const char* root, char* out, int outlen);
++
++/* Compares "V3.2.9"-style versions: < 0, 0, > 0. */
++int update_version_cmp(const char* a, const char* b);
++
++/* Low level, for tests: GET url into buf (up to cap bytes). Returns the length or < 0. */
++int update_http_get_mem(const char* url, u8* buf, int cap, char* err, int errlen);
++/* Verifies and parses a manifest (text needs n + 1 bytes); returns like update_check. */
++int update_parse_manifest(char* text, int n, const char* installed, update_info* info, char* err, int errlen);
++/* Extracts a downloaded ZIP under root (allowed folders only, CRC-checked). */
++int update_extract(const update_fs* fs, const char* root, const char* zippath, u32 zipsize,
++                   void (*progress)(int phase, u32 done, u32 total), char* err, int errlen);
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+diff --git a/libios/include/gctypes.h b/libios/include/gctypes.h
+index d4abf96..e9137ab 100644
+--- a/libios/include/gctypes.h
++++ b/libios/include/gctypes.h
+@@ -34,8 +34,10 @@ typedef u32 ufp32;                              ///< 24:8 fixed point
+ typedef s32 osqueue_t; // ipc message queue
+ typedef s32 ostimer_t; // ipc timer
+ 
+-// bool is a standard type in cplusplus, but not in c.
+-#ifndef __cplusplus
++// bool is a standard type in cplusplus, but not in c (a keyword from C23 on,
++// today's compilers' default), or stdbool.h's macro.
++#if !defined(__cplusplus) && (!defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L) && \
++    !defined(__bool_true_false_are_defined)
+ typedef u8 bool;
+ enum { false, true };
+ #endif

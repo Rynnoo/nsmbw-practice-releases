@@ -12,4 +12,6 @@ A practice mod for New Super Mario Bros. Wii (US disc), with savestates on real 
 
 The Wii app checks this repository for new versions when it starts and offers to update.
 
-The launcher is built on [Riivolution](https://github.com/Riivolution/rawksd) (GPL).
+The launcher is built on [Riivolution](https://github.com/Riivolution/rawksd) (GPL) and
+[mbedTLS 2.28.10](https://github.com/Mbed-TLS/mbedtls/releases/tag/v2.28.10) (Apache 2.0).
+Its source changes are in [launcher/rynnoo-riivolution.patch](launcher/rynnoo-riivolution.patch).
