@@ -7,8 +7,8 @@ A practice mod for New Super Mario Bros. Wii (US disc), with savestates on real 
 ## Install
 
 1. Extract the release ZIP to the root of your SD card.
-2. Put the NSMBW disc in, open the Homebrew Channel and start **Rynnoo's Practice Mod**.
-3. Optional: choose **Install channel** to put it on the Wii Menu. The channel boots straight into the game.
+2. Put the NSMBW disc in, open the Homebrew Channel and start **Rynnoo's Practice Mod**. It goes straight into the game.
+3. Optional: hold **B** while it loads for the menu, then choose **Install channel** to put it on the Wii Menu.
 
 The Wii app checks this repository for new versions when it starts and offers to update.
 

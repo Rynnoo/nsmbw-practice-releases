@@ -64,7 +64,7 @@ index 4b1086d..7880978 100644
 Binary files a/launcher/data/banner.0.dat and b/launcher/data/banner.0.dat differ
 diff --git a/launcher/hbc/apps/RynnooPracticeMod/meta.xml b/launcher/hbc/apps/RynnooPracticeMod/meta.xml
 new file mode 100644
-index 0000000..0dafbd8
+index 0000000..a783e12
 --- /dev/null
 +++ b/launcher/hbc/apps/RynnooPracticeMod/meta.xml
 @@ -0,0 +1,14 @@
@@ -77,7 +77,7 @@ index 0000000..0dafbd8
 +	<short_description>NSMBW practice mod launcher</short_description>
 +	<long_description>Boots New Super Mario Bros. Wii from the disc with Rynnoo's Practice Mod (riivolution/RynnooPracticeMod.xml and the RynnooPracticeMod folder on the SD card).
 +
-+Launch: play with the mod. Install channel: put it on the Wii Menu; the channel goes straight into the game.
++It goes straight into the game. Hold B while it loads for the menu: Install channel puts it on the Wii Menu.
 +
 +Built on Riivolution (GPL).</long_description>
 +<no_ios_reload/>
@@ -206,16 +206,16 @@ index 383b0f1..821e395 100644
  {
 diff --git a/launcher/include/rynnoo.h b/launcher/include/rynnoo.h
 new file mode 100644
-index 0000000..7b1b2d8
+index 0000000..0405aa6
 --- /dev/null
 +++ b/launcher/include/rynnoo.h
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,36 @@
 +#pragma once
 +
 +// Rynnoo's Practice Mod launcher: Riivolution that boots the disc with the
 +// mod's own XML (riivolution/RynnooPracticeMod.xml on the SD card), every
-+// option on. From the Homebrew Channel it shows Launch and Install channel;
-+// as the installed channel it goes straight into the game.
++// option on, straight into the game on a black "Loading..." screen. Holding B
++// while it loads shows the menu instead (Launch, Install channel).
 +
 +#include <gctypes.h>
 +
@@ -231,6 +231,15 @@ index 0000000..7b1b2d8
 +
 +// True when this launcher runs as the installed channel.
 +bool Rynnoo_IsChannel();
++
++// Quiet start (source/menu.cpp): only the status line is drawn until ShowGui (an error,
++// the update prompt, or the menu); MenuHeld is B held on any controller.
++void Rynnoo_ShowGui();
++bool Rynnoo_MenuHeld();
++
++// Startup log, RynnooPracticeMod/launcher.log on the SD card (rewritten on each line,
++// so it survives a crash; lines before the card is found are kept until then).
++void Rynnoo_Log(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 +
 +// Online updates (source/rynnoo_update.cpp): Start checks in a thread while the disc
 +// spins up; Finish waits for it and, if a newer release is out, offers Update / Skip.
@@ -683,6 +692,39 @@ index 25780ab..70505ea 100644
  
  #define ES_STACK_END        0x20112500
  #define ES_MODULE_START     ((u8*)0x939F0000)
+diff --git a/launcher/source/init.cpp b/launcher/source/init.cpp
+index 8535457..38f774e 100644
+--- a/launcher/source/init.cpp
++++ b/launcher/source/init.cpp
+@@ -14,6 +14,7 @@
+ #include "installer.h"
+ #include "wdvd.h"
+ #include "files.h"
++#include "rynnoo.h"
+ 
+ extern "C" void Init_DebugConsole(int use_net);
+ 
+@@ -86,6 +87,8 @@ void CheckShutdown()
+ 		u32 padding[8];
+ 	} state ATTRIBUTE_ALIGN(32);
+ 
++	if (ShutdownParam)
++		Rynnoo_Log("shutdown %d", ShutdownParam);
+ 	switch (ShutdownParam) {
+ 		case SYS_POWEROFF:
+ 			memset(&state, 0, sizeof(state));
+@@ -135,7 +138,10 @@ enum { INSTALL_APPROACH_NOTHING = 0, INSTALL_APPROACH_UPDATE, INSTALL_APPROACH_D
+ 
+ void Initialise()
+ {
+-#if 1
++	// Riivolution's trap starts in "power off" and relies on the old libogc writing low
++	// memory early to clear it; libogc 3 never does, so the first CheckShutdown() sent the
++	// Wii to the Wii Menu. No trap: shut down only on the reset/power callbacks.
++#if 0
+ 	ShutdownParam = SYS_POWEROFF;
+ 
+ 	IRQ_Request(IRQ_MEM3, (raw_irq_handler_t)fix_mem_hdlr, NULL);
 diff --git a/launcher/source/installer.cpp b/launcher/source/installer.cpp
 index 6f5cadf..15f0122 100644
 --- a/launcher/source/installer.cpp
@@ -763,8 +805,60 @@ index fce2f7b..5fda8a0 100644
  	}
  
  	// We shouldn't get to here
+diff --git a/launcher/source/menu.cpp b/launcher/source/menu.cpp
+index 29644eb..1b586c4 100644
+--- a/launcher/source/menu.cpp
++++ b/launcher/source/menu.cpp
+@@ -19,6 +19,7 @@
+ #include "filelist.h"
+ #include "filebrowser.h"
+ #include "launcher.h"
++#include "rynnoo.h"
+ 
+ GuiTrigger Trigger[Triggers::Down + 1];
+ 
+@@ -41,6 +42,23 @@ extern "C" {
+ static lwp_t guithread = LWP_THREAD_NULL;
+ static volatile bool guiHalt = true;
+ static volatile int exitRequested = 0;
++static volatile bool guiQuiet = true;
++
++void Rynnoo_ShowGui()
++{
++	guiQuiet = false;
++}
++
++bool Rynnoo_MenuHeld()
++{
++	for (int i = 0; i < 4; i++) {
++		if (userInput[i].pad.btns_h & PAD_BUTTON_B)
++			return true;
++		if (userInput[i].wpad && (userInput[i].wpad->btns_h & (WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B)))
++			return true;
++	}
++	return false;
++}
+ 
+ void ExitApp()
+ {
+@@ -80,10 +98,13 @@ static void* UpdateGUI(void* arg)
+ 			LWP_SuspendThread(guithread);
+ 		else {
+ 			UpdatePads();
+-			Window->Draw();
++			if (guiQuiet)
++				Subtitle->Draw();  // black screen, status line only
++			else
++				Window->Draw();
+ 
+ 			for (i = 3; i >= 0; i--) {
+-				if(userInput[i].wpad->ir.valid)
++				if(!guiQuiet && userInput[i].wpad->ir.valid)
+ 					Menu_DrawImg(userInput[i].wpad->ir.x - 48, userInput[i].wpad->ir.y - 48, 96, 96, Pointers[i]->GetImage(), userInput[i].wpad->ir.angle, 1, 1, 255);
+ 				DoRumble(i);
+ 			}
 diff --git a/launcher/source/menu_main.cpp b/launcher/source/menu_main.cpp
-index ca37238..6021902 100644
+index ca37238..f9f9fbb 100644
 --- a/launcher/source/menu_main.cpp
 +++ b/launcher/source/menu_main.cpp
 @@ -4,6 +4,7 @@
@@ -775,7 +869,38 @@ index ca37238..6021902 100644
  
  #include <unistd.h>
  #include <files.h>
-@@ -399,6 +400,12 @@ Menus::Enum MenuInit()
+@@ -365,6 +366,7 @@ Menus::Enum MenuMount()
+ 	Launcher_ScrubPlaytimeEntry();
+ 
+ 	while (!Mounted.size()) {
++		Rynnoo_ShowGui();
+ 		HaltGui(); Subtitle->SetText("Insert SD/USB..."); ResumeGui();
+ 		MENUINIT_CHECKBUTTONS();
+ 		Haxx_Mount(&Mounted);
+@@ -375,6 +377,8 @@ Menus::Enum MenuMount()
+ 
+ 	do {
+ 		if (RVL_Initialize() < 0 || (status = Launcher_Init()) == LauncherStatus::IosError) {
++			Rynnoo_Log("IOS error");
++			Rynnoo_ShowGui();
+ 			HaltGui(); Subtitle->SetText("IOS Error!"); ResumeGui();
+ 			status = LauncherStatus::IosError;
+ 		}
+@@ -382,9 +386,13 @@ Menus::Enum MenuMount()
+ 		MENUINIT_CHECKBUTTONS();
+ 	} while (status != LauncherStatus::OK);
+ 
++	Rynnoo_Log("mounted %d, channel %d", (int)Mounted.size(), Rynnoo_IsChannel());
+ 	return Menus::Init;
+ }
+ 
++// Held B while loading: show the menu instead of going straight into the game.
++static bool ShowMenu = false;
++
+ Menus::Enum MenuInit()
+ {
+ 	HaltGui();
+@@ -399,13 +407,23 @@ Menus::Enum MenuInit()
  	LauncherStatus::Enum status = LauncherStatus::NoDisc;
  	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  
@@ -787,18 +912,32 @@ index ca37238..6021902 100644
 +
  	do {
  		status = Launcher_ReadDisc();
++		if (Rynnoo_MenuHeld())
++			ShowMenu = true;
  		switch (status) {
-@@ -419,6 +426,9 @@ Menus::Enum MenuInit()
+ 			case LauncherStatus::NoDisc:
++				Rynnoo_ShowGui();
+ 				HaltGui(); Subtitle->SetText("Insert Disc..."); ResumeGui();
+ 				break;
+ 			case LauncherStatus::ReadError:
++				Rynnoo_ShowGui();
+ 				HaltGui(); Subtitle->SetText("Disc Read Error!"); ResumeGui();
+ 				sleep(3); // TODO: Repeatedly MENUINIT_CHECKBUTTONS during this sleep
+ 				HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
+@@ -418,6 +436,12 @@ Menus::Enum MenuInit()
+ 	} while (status != LauncherStatus::OK);
  
  	HaltGui(); Title->SetText(Launcher_GetGameName()); ResumeGui();
- 
++	Rynnoo_Log("disc %.6s", (const char*)MEM_BASE);
++
 +	// Before the XML is read: an update replaces it.
 +	RynnooUpdate_Finish();
-+
++	if (Rynnoo_MenuHeld())
++		ShowMenu = true;
+ 
  	vector<RiiDisc> discs;
  	for (vector<int>::iterator mount = Mounted.begin(); mount != Mounted.end(); mount++) {
- 		ParseXMLs(*mount, &discs);
-@@ -435,11 +445,28 @@ Menus::Enum MenuInit()
+@@ -435,11 +459,32 @@ Menus::Enum MenuInit()
  			Mounted.push_back(*tomount);
  	}
  	Disc = CombineDiscs(&discs);
@@ -809,8 +948,10 @@ index ca37238..6021902 100644
 +		for (vector<RiiOption>::iterator option = section->Options.begin(); option != section->Options.end(); option++)
 +			option->Default = option->Choices.size() ? 1 : 0;
 +	}
++	Rynnoo_Log("mod sections %d", (int)Disc.Sections.size());
 +	if (!Disc.Sections.size()) {
 +		// (or the disc is not New Super Mario Bros. Wii: the XML is for SMN only)
++		Rynnoo_ShowGui();
 +		HaltGui(); Subtitle->SetText("Mod not found: riivolution/" RYNNOO_XML " on SD"); ResumeGui();
 +		while (true) {
 +			MENUINIT_CHECKBUTTONS();
@@ -821,14 +962,16 @@ index ca37238..6021902 100644
  	Launcher_RVL();
  	HaltGui(); Title->SetText(Launcher_GetGameNameWide()); ResumeGui();
  
-+	// The channel goes straight into the game.
-+	if (Rynnoo_IsChannel())
++	// Straight into the game unless B was held.
++	if (!ShowMenu && !Rynnoo_MenuHeld())
 +		return Menus::Launch;
++	ShowMenu = true;
++	Rynnoo_ShowGui();
 +
  #if 0
  	// TODO: Put this somewhere sensible, make auto-launching happen without showing the GUI
  	int fd = File_Open("/mnt/isfs/title/00010001/52494956/data/disc.sys", O_RDONLY);
-@@ -493,8 +520,8 @@ static void PreparePages()
+@@ -493,8 +538,8 @@ static void PreparePages()
  	}
  }
  
@@ -839,7 +982,7 @@ index ca37238..6021902 100644
  
  Menus::Enum MenuMain()
  {
-@@ -513,7 +540,7 @@ Menus::Enum MenuMain()
+@@ -513,7 +558,7 @@ Menus::Enum MenuMain()
  	buttons.GetButton(0)->SetTrigger(&Trigger[Triggers::Home]);
  	buttons.SetButton(1, "Launch", ButtonList::LaunchImage);
  	buttons.GetButton(1)->SetState(STATE_SELECTED, 0);
@@ -848,7 +991,15 @@ index ca37238..6021902 100644
  	ResumeGui();
  
  	PreparePages();
-@@ -592,7 +619,7 @@ Menus::Enum MenuLaunch()
+@@ -585,6 +630,7 @@ Menus::Enum MenuUninstall()
+ 
+ Menus::Enum MenuLaunch()
+ {
++	Rynnoo_Log("launch");
+ 	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
+ 
+ 	usleep(1000);
+@@ -592,7 +638,7 @@ Menus::Enum MenuLaunch()
  
  	ShutoffRumble();
  
@@ -880,10 +1031,10 @@ index d5006c6..3824c8b 100644
  			strcat(path, filename);
 diff --git a/launcher/source/rynnoo_update.cpp b/launcher/source/rynnoo_update.cpp
 new file mode 100644
-index 0000000..b54d269
+index 0000000..b9ab7eb
 --- /dev/null
 +++ b/launcher/source/rynnoo_update.cpp
-@@ -0,0 +1,176 @@
+@@ -0,0 +1,207 @@
 +// Online updates: the check runs in a thread while the disc spins up; if a newer release
 +// is out, the player picks Update or Skip before the mod's XML is read.
 +#include "menu.h"
@@ -893,6 +1044,7 @@ index 0000000..b54d269
 +
 +#include <files.h>
 +#include <malloc.h>
++#include <stdarg.h>
 +#include <stdio.h>
 +#include <string.h>
 +#include <unistd.h>
@@ -988,6 +1140,7 @@ index 0000000..b54d269
 +	}
 +	if (!Root[0])
 +		return;
++	Rynnoo_Log("root %s", Root);
 +	if (!Bounce)
 +		Bounce = (u8*)memalign(32, BOUNCE);
 +	if (!Bounce)
@@ -996,6 +1149,32 @@ index 0000000..b54d269
 +	if (LWP_CreateThread(&Thread, CheckThread, NULL, Stack, sizeof(Stack), 50) < 0) {
 +		Thread = LWP_THREAD_NULL;
 +		Done = true;
++	}
++}
++
++static char LogText[0x800] ATTRIBUTE_ALIGN(32);
++static int LogLength;
++
++void Rynnoo_Log(const char* fmt, ...)
++{
++	if (LogLength < (int)sizeof(LogText) - 2) {
++		va_list args;
++		va_start(args, fmt);
++		int n = vsnprintf(LogText + LogLength, sizeof(LogText) - 1 - LogLength, fmt, args);
++		va_end(args);
++		int room = sizeof(LogText) - 2 - LogLength;
++		LogLength += n < 0 ? 0 : n > room ? room : n;
++		LogText[LogLength++] = '\n';
++	}
++	if (!Root[0])
++		return;
++	char path[MAXPATHLEN];
++	snprintf(path, sizeof(path), "%sRynnooPracticeMod/launcher.log", Root);
++	File_CreateFile(path);
++	int fd = File_Open(path, O_WRONLY | O_TRUNC);
++	if (fd >= 0) {
++		File_Write(fd, LogText, LogLength);
++		File_Close(fd);
 +	}
 +}
 +
@@ -1025,11 +1204,13 @@ index 0000000..b54d269
 +	}
 +	LWP_JoinThread(Thread, NULL);
 +	Thread = LWP_THREAD_NULL;
++	Rynnoo_Log("update check %d %s", Result, Result < 0 ? Error : Result ? Info.version : "");
 +	if (Result <= 0)
 +		return;  // up to date, or offline: say nothing
 +
 +	char text[96];
 +	int choice;
++	Rynnoo_ShowGui();
 +	{
 +		ButtonList buttons(Window, 3);
 +		buttons.GetButton(0)->SetVisible(false);
@@ -1050,6 +1231,7 @@ index 0000000..b54d269
 +	if (choice == 2) {
 +		LastPercent = ~0u;
 +		int r = update_install(&Info, &RiivFS, Root, Progress, Error, sizeof(Error));
++		Rynnoo_Log("update install %d %s", r, r ? Error : Info.version);
 +		if (r)
 +			snprintf(text, sizeof(text), "Update failed: %s", Error);
 +		else
