@@ -1,0 +1,15 @@
+# Rynnoo's Practice Mod
+
+A practice mod for New Super Mario Bros. Wii (US disc), with savestates on real Wii hardware.
+
+[Download the latest release](https://github.com/Rynnoo/nsmbw-practice-releases/releases/latest)
+
+## Install
+
+1. Extract the release ZIP to the root of your SD card.
+2. Put the NSMBW disc in, open the Homebrew Channel and start **Rynnoo's Practice Mod**.
+3. Optional: choose **Install channel** to put it on the Wii Menu. The channel boots straight into the game.
+
+The Wii app checks this repository for new versions when it starts and offers to update.
+
+The launcher is built on [Riivolution](https://github.com/Riivolution/rawksd) (GPL).
