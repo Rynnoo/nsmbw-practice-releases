@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.20
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.20/Rynnoo-Practice-Mod-V3.2.20.zip
-size 3386704
-sha256 5dea0cb8fde3c683288aa545cf48ca0d5da5bfd518d166ff44c88140736dd4e0
-note IW: the timer looks like the Retimer's (Real Timer / Run Timer, top-left)
-sig 3046022100f10011f131c8d62e519bf49fa9269b97d82d60b5147e643fbace6d588060460c022100f95a3a658d841306dc46efc8bf4832f32eb4fa2eb2aab1acfde168e45255423d
+version V3.2.21
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.21/Rynnoo-Practice-Mod-V3.2.21.zip
+size 3387690
+sha256 dfbb83ab3a8fa3b0a59874c6ae51c7e1cd83bef718c5880ba2fcb4640d95cec9
+note IW timer starts like the Retimer (entering the world's first course from the map); Minus+Plus+Down exit fires on the held combo, also after a fade
+sig 3044022026ae91d88efaff428fb8c3122c6dbd146e29f147a45e44a6f20fe449b3e0700002205bf4decb6ad7b81e31e1156d42380fa36dfd4c54caf78a11182edd9e790b0cdc
