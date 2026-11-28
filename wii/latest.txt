@@ -1,15 +1,7 @@
 rynnoo-update 1
-version V3.2.18
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.18/Rynnoo-Practice-Mod-V3.2.18.zip
-size 3381237
-sha256 53a9194dc8cd2930ba5c85997a00578ee2065c1357307e27d542c0c2b8864bbd
-note Faster savestate loads from another course
-note Pipe exit power-up off, pipe & door frames on by default
-note PBs count hit and power-up freezes like IGT
-note IW: Retimer timer settings, no watermark
-note Cannon entries show frames lost
-note HUD lines start at the left
-note Fix: black screen loading into another area
-note Fix: freeze loading in the pause menu
-note Homebrew Channel start offers the channel install
-sig 30440220718137ccf0f5c4580d887322d57bfd81baf7a70f9a51fb51e9d4ce43bb6ced7602205d297a18b28a511f3a87d31ed37173f62b9db2b0e261847eb917066d8619223a
+version V3.2.19
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.19/Rynnoo-Practice-Mod-V3.2.19.zip
+size 3382921
+sha256 d17f5f8b33db6805fe462711c82840085ab565222b39f2fd5129a3234948ee07
+note IW: timer in the top-left, counts from the next course; Minus + Plus + Down exits to the map and resets the run
+sig 30450220130727617ff885b8b26f1c011ce6d2495fa8d1e3f4897e247347bd7a0149685e022100e8b51d161acb57441b7cf2ef90d92386686a73648dbb0a0fbb940ff34cd6b78d
