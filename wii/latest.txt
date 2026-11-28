@@ -1,10 +1,8 @@
 rynnoo-update 1
-version V3.2.15
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.15/Rynnoo-Practice-Mod-V3.2.15.zip
+version V3.2.16
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.16/Rynnoo-Practice-Mod-V3.2.16.zip
 size 3375569
-sha256 e04baaaf2ca702743217fc582e54474fc1068d1a84a1ef7a0a53e6b68003c761
-note Shows the launcher and mod versions on the blue screen
-note Shows what's new before an update
-note Updates retry on slow Wi-Fi
-note Removed the cloud from the launcher screen
-sig 304502202f1fed1aa512de5d97e28b7b81465906e12b6e03ab06e58b9ee89c368216f106022100be6ada9502d4f84e6015d1e77a098ecee77ff96b7a8f4c34400fd06831698055
+sha256 f8623774ad58d2a93816b872c6027ca1f96ee8aa699f9b4efd6aa3967dffc32c
+note Test update: same mod and launcher as V3.2.15
+note If you can read this, the changelog works
+sig 3045022100d02898b7e96d3056032b674434ca96588e2925a3448e8fa89fb98ca9c6fde03502204edeceba3c418df5b9202c17ecbe9cf4cf805868ab74aa5dda0ced0621e503d4
