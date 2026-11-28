@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.19
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.19/Rynnoo-Practice-Mod-V3.2.19.zip
-size 3382921
-sha256 d17f5f8b33db6805fe462711c82840085ab565222b39f2fd5129a3234948ee07
-note IW: timer in the top-left, counts from the next course; Minus + Plus + Down exits to the map and resets the run
-sig 30450220130727617ff885b8b26f1c011ce6d2495fa8d1e3f4897e247347bd7a0149685e022100e8b51d161acb57441b7cf2ef90d92386686a73648dbb0a0fbb940ff34cd6b78d
+version V3.2.20
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.20/Rynnoo-Practice-Mod-V3.2.20.zip
+size 3386704
+sha256 5dea0cb8fde3c683288aa545cf48ca0d5da5bfd518d166ff44c88140736dd4e0
+note IW: the timer looks like the Retimer's (Real Timer / Run Timer, top-left)
+sig 3046022100f10011f131c8d62e519bf49fa9269b97d82d60b5147e643fbace6d588060460c022100f95a3a658d841306dc46efc8bf4832f32eb4fa2eb2aab1acfde168e45255423d
