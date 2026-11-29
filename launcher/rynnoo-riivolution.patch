@@ -288,18 +288,19 @@ index 383b0f1..63df6a6 100644
  {
 diff --git a/launcher/include/rynnoo.h b/launcher/include/rynnoo.h
 new file mode 100644
-index 0000000..50a6b57
+index 0000000..278e141
 --- /dev/null
 +++ b/launcher/include/rynnoo.h
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,63 @@
 +#pragma once
 +
 +// Rynnoo's Practice Mod launcher: Riivolution that boots the disc with the
 +// mod's own XML (apps/RynnooPracticeMod/RynnooPracticeMod.xml on the SD
 +// card, apart from riivolution/, which Riivolution and other mods share),
 +// every option on, straight into the game behind a loading screen. Holding
-+// B while it loads shows the menu instead (Launch, Install channel), as does a
-+// start from the Homebrew Channel with no channel installed.
++// B while it loads shows the menu instead (Launch, Install channel). The first
++// start from the Homebrew Channel with no channel installed asks to install it
++// (a "no" is kept on the SD card).
 +
 +#include <gctypes.h>
 +
@@ -356,11 +357,11 @@ index 0000000..50a6b57
 +u8* Rynnoo_Bounce(u32* size);
 diff --git a/launcher/include/rynnoo_build.h b/launcher/include/rynnoo_build.h
 new file mode 100644
-index 0000000..b14c690
+index 0000000..93aadcc
 --- /dev/null
 +++ b/launcher/include/rynnoo_build.h
 @@ -0,0 +1 @@
-+#define RYNNOO_LAUNCHER_BUILD "2026-11-27 22:47"
++#define RYNNOO_LAUNCHER_BUILD "2026-11-29 01:47"
 diff --git a/launcher/lib/libwiigui/input.cpp b/launcher/lib/libwiigui/input.cpp
 index 17c4f2c..a2c913c 100644
 --- a/launcher/lib/libwiigui/input.cpp
@@ -15500,7 +15501,7 @@ index 29644eb..2da67e7 100644
  	delete[] Buttons;
  	delete[] Images;
 diff --git a/launcher/source/menu_main.cpp b/launcher/source/menu_main.cpp
-index ca37238..b3ef49e 100644
+index ca37238..1fee784 100644
 --- a/launcher/source/menu_main.cpp
 +++ b/launcher/source/menu_main.cpp
 @@ -4,6 +4,7 @@
@@ -15521,7 +15522,7 @@ index ca37238..b3ef49e 100644
  		MENUINIT_CHECKBUTTONS();
  		Haxx_Mount(&Mounted);
  	}
-@@ -375,16 +377,22 @@ Menus::Enum MenuMount()
+@@ -375,16 +377,68 @@ Menus::Enum MenuMount()
  
  	do {
  		if (RVL_Initialize() < 0 || (status = Launcher_Init()) == LauncherStatus::IosError) {
@@ -15542,10 +15543,56 @@ index ca37238..b3ef49e 100644
 +// Held B while loading: show the menu instead of going straight into the game.
 +static bool ShowMenu = false;
 +
++// The first start from the Homebrew Channel without the channel: Install / No thanks.
++static void AskChannel(ButtonList* menu)
++{
++	char declined[256];
++	Stats st;
++	snprintf(declined, sizeof(declined), "%sRynnooPracticeMod/channel-declined.txt", Rynnoo_Root());
++	if (!Rynnoo_Root()[0] || !File_Stat(declined, &st))
++		return;
++
++	Rynnoo_ShowGui();
++	int choice;
++	HaltGui();
++	menu->GetButton(0)->SetVisible(false);
++	menu->GetButton(0)->SetClickable(false);
++	ResumeGui();
++	{
++		ButtonList buttons(Window, 3);
++		buttons.GetButton(0)->SetVisible(false);
++		buttons.GetButton(0)->SetClickable(false);
++		buttons.SetButton(2, "Install", ButtonList::LaunchImage);
++		buttons.SetButton(1, "No thanks", ButtonList::ExitImage);
++		buttons.GetButton(1)->SetTrigger(&Trigger[Triggers::Back]);
++		HaltGui(); Subtitle->SetText("Put the mod's channel on the Wii Menu?\n(Later: hold B while it loads.)"); ResumeGui();
++		while ((choice = buttons.Pressed()) != 1 && choice != 2) {
++			usleep(THREAD_SLEEP * 1000);
++			CheckShutdown();
++		}
++		HaltGui();
++	}
++	menu->GetButton(0)->SetVisible(true);
++	menu->GetButton(0)->SetClickable(true);
++	ResumeGui();
++
++	if (choice == 2) {
++		HaltGui(); Subtitle->SetText("Installing the channel..."); ResumeGui();
++		int ret = InstallChannel();
++		Rynnoo_Log("channel install %d", ret);
++		HaltGui(); Subtitle->SetText(ret < 0 ? "Couldn't install the channel." : "Channel installed."); ResumeGui();
++		sleep(2);
++	} else {
++		File_CreateFile(declined);
++		Rynnoo_Log("channel declined %d", File_Stat(declined, &st));
++	}
++	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
++}
++
  Menus::Enum MenuInit()
  {
  	HaltGui();
-@@ -399,14 +407,24 @@ Menus::Enum MenuInit()
+@@ -399,14 +453,24 @@ Menus::Enum MenuInit()
  	LauncherStatus::Enum status = LauncherStatus::NoDisc;
  	HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  
@@ -15572,7 +15619,7 @@ index ca37238..b3ef49e 100644
  				sleep(3); // TODO: Repeatedly MENUINIT_CHECKBUTTONS during this sleep
  				HaltGui(); Subtitle->SetText("Loading..."); ResumeGui();
  				break;
-@@ -417,7 +435,42 @@ Menus::Enum MenuInit()
+@@ -417,7 +481,42 @@ Menus::Enum MenuInit()
  		MENUINIT_CHECKBUTTONS();
  	} while (status != LauncherStatus::OK);
  
@@ -15593,15 +15640,15 @@ index ca37238..b3ef49e 100644
 +	if (Rynnoo_MenuHeld())
 +		ShowMenu = true;
 +
-+	// From the Homebrew Channel with no channel installed: the menu, for its Install channel.
-+	if (!Rynnoo_IsChannel()) {
++	// From the Homebrew Channel with no channel installed: ask once to install it. A "no"
++	// is kept on the SD card (RynnooPracticeMod/channel-declined.txt); B still shows the
++	// menu, with its Install channel.
++	if (!Rynnoo_IsChannel() && !ShowMenu) {
 +		int fd = ISFS_Open(RYNNOO_TICKET_PATH, 0);
 +		if (fd >= 0)
 +			ISFS_Close(fd);
-+		else {
-+			Rynnoo_Log("channel not installed: menu");
-+			ShowMenu = true;
-+		}
++		else
++			AskChannel(&buttons);
 +	}
 +
 +	if (Rynnoo_ChannelOutdated()) {
@@ -15616,7 +15663,7 @@ index ca37238..b3ef49e 100644
  
  	vector<RiiDisc> discs;
  	for (vector<int>::iterator mount = Mounted.begin(); mount != Mounted.end(); mount++) {
-@@ -435,10 +488,33 @@ Menus::Enum MenuInit()
+@@ -435,10 +534,33 @@ Menus::Enum MenuInit()
  			Mounted.push_back(*tomount);
  	}
  	Disc = CombineDiscs(&discs);
@@ -15652,7 +15699,7 @@ index ca37238..b3ef49e 100644
  
  #if 0
  	// TODO: Put this somewhere sensible, make auto-launching happen without showing the GUI
-@@ -464,37 +540,8 @@ Menus::Enum MenuInit()
+@@ -464,37 +586,8 @@ Menus::Enum MenuInit()
  	return Menus::Main;
  }
  
@@ -15692,7 +15739,7 @@ index ca37238..b3ef49e 100644
  
  Menus::Enum MenuMain()
  {
-@@ -506,31 +553,24 @@ Menus::Enum MenuMain()
+@@ -506,31 +599,24 @@ Menus::Enum MenuMain()
  		ISFS_Close(fd);
  	}
  
@@ -15731,7 +15778,7 @@ index ca37238..b3ef49e 100644
  				if (installed)
  					return Menus::Uninstall;
  				else
-@@ -585,20 +625,25 @@ Menus::Enum MenuUninstall()
+@@ -585,20 +671,25 @@ Menus::Enum MenuUninstall()
  
  Menus::Enum MenuLaunch()
  {
@@ -15758,7 +15805,7 @@ index ca37238..b3ef49e 100644
  
  	Launcher_CommitRVL(false);
  
-@@ -608,6 +653,7 @@ Menus::Enum MenuLaunch()
+@@ -608,6 +699,7 @@ Menus::Enum MenuLaunch()
  
  	RVL_PatchMemory(&Disc);
  

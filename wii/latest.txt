@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.23
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.23/Rynnoo-Practice-Mod-V3.2.23.zip
-size 3391743
-sha256 e25032b98fa44be072458f440bad59676a81683549b42b8de06c884184869c7f
-note IW timer: worlds 1-3, 5 and 7 end on the castle key grab; 4 and 6 on Bowser Jr going down in the airship; 8 on 8-castle's big switch press (also the full game end); 9 starts on any world 9 course and ends on 9-8's pole grab.
-sig 3044022000e12e84f671449df53698211ac5b000adee662e728444bf2697dc9506d9d0fe0220044ca643490bad627036aca9c5e440473f589a13d48ac0e79c651621878d440e
+version V3.2.24
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.24/Rynnoo-Practice-Mod-V3.2.24.zip
+size 3391429
+sha256 5a55f201f94033b1851409b70fc4765067ffa32294d505fa7a61975c04f4696a
+note The first start from the Homebrew Channel without the channel installed asks to put it on the Wii Menu (Install / No thanks). A no is remembered; hold B while it loads for the menu and its Install channel.
+sig 3045022100f6c23132167aeacf99467b8b939281e4b8214382faea50075f59e2413509ee08022025612cf00a97cacfc0d506d7c962d92ebec19e15ded739a4e2cecba93f871ec3
