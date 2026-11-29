@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.21
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.21/Rynnoo-Practice-Mod-V3.2.21.zip
-size 3387690
-sha256 dfbb83ab3a8fa3b0a59874c6ae51c7e1cd83bef718c5880ba2fcb4640d95cec9
-note IW timer starts like the Retimer (entering the world's first course from the map); Minus+Plus+Down exit fires on the held combo, also after a fade
-sig 3044022026ae91d88efaff428fb8c3122c6dbd146e29f147a45e44a6f20fe449b3e0700002205bf4decb6ad7b81e31e1156d42380fa36dfd4c54caf78a11182edd9e790b0cdc
+version V3.2.22
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.22/Rynnoo-Practice-Mod-V3.2.22.zip
+size 3389573
+sha256 bdf8b82e32c3ed64be348a6708e1fae9dbb073fc3515881f9cfdcbfc32a4a3ba
+note Savestate loads: the black load screen can no longer stay on while the game plays. Every stuck case now gives up within a few seconds, and a load screen lasting over 5 s shows the reason (please report it).
+sig 3046022100be639b2180d3e96cfedf21febea4f28745dba5b537acf7e2c1e4f33f109e8fe9022100fd518bb25f13d16d8631ccd45ce4bb925be736b10583fbc838d2f513a3d0bb62
