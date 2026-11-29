@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.24
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.24/Rynnoo-Practice-Mod-V3.2.24.zip
-size 3391429
-sha256 5a55f201f94033b1851409b70fc4765067ffa32294d505fa7a61975c04f4696a
-note The first start from the Homebrew Channel without the channel installed asks to put it on the Wii Menu (Install / No thanks). A no is remembered; hold B while it loads for the menu and its Install channel.
-sig 3045022100f6c23132167aeacf99467b8b939281e4b8214382faea50075f59e2413509ee08022025612cf00a97cacfc0d506d7c962d92ebec19e15ded739a4e2cecba93f871ec3
+version V3.2.25
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.25/Rynnoo-Practice-Mod-V3.2.25.zip
+size 3391592
+sha256 0c4e4e976629e6a70742275cb7f789577c3a6579efd656129256c78365226c92
+note IW timer: castle runs end the frame you touch the key; world 9 ends on the pole grab of your 8th different world 9 level; opening the HOME menu ends an IW run.
+sig 304502210080c7f0ed255ce2c8fd3ec5720edc466246cf9ddf91f66af8fcdffbddfc9b521002201e561864b1eb54017ed89dea72afcca8cebbdb492a2e16fcce71f38cd99d7a45
