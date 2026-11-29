@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.22
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.22/Rynnoo-Practice-Mod-V3.2.22.zip
-size 3389573
-sha256 bdf8b82e32c3ed64be348a6708e1fae9dbb073fc3515881f9cfdcbfc32a4a3ba
-note Savestate loads: the black load screen can no longer stay on while the game plays. Every stuck case now gives up within a few seconds, and a load screen lasting over 5 s shows the reason (please report it).
-sig 3046022100be639b2180d3e96cfedf21febea4f28745dba5b537acf7e2c1e4f33f109e8fe9022100fd518bb25f13d16d8631ccd45ce4bb925be736b10583fbc838d2f513a3d0bb62
+version V3.2.23
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.23/Rynnoo-Practice-Mod-V3.2.23.zip
+size 3391743
+sha256 e25032b98fa44be072458f440bad59676a81683549b42b8de06c884184869c7f
+note IW timer: worlds 1-3, 5 and 7 end on the castle key grab; 4 and 6 on Bowser Jr going down in the airship; 8 on 8-castle's big switch press (also the full game end); 9 starts on any world 9 course and ends on 9-8's pole grab.
+sig 3044022000e12e84f671449df53698211ac5b000adee662e728444bf2697dc9506d9d0fe0220044ca643490bad627036aca9c5e440473f589a13d48ac0e79c651621878d440e
