@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.27
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.27/Rynnoo-Practice-Mod-V3.2.27.zip
-size 3397489
-sha256 7d5b4d209fecf600c24053694834d65017d2c1a0b4bfe3c707925a6e8b8fd717
-note Boss hit frame on the info display (how many frames late a hit on a Koopaling, Kamek or Bowser Jr came, 1 = first possible frame); spin meter fills as the remote shake builds, like MGR's; top info bar moved down a little.
-sig 3046022100dbdf353ca0fdee53dc1fec30b9cc8bbd9da46ba89ae2b9b92d0ea5355e977473022100c47066a63bd156c4ba614bba00964939b03d810fe0924082910f754ef39f7597
+version V3.2.28
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.28/Rynnoo-Practice-Mod-V3.2.28.zip
+size 3398506
+sha256 5457023c87a54f76bc09bab1ba0b49ba7331656f70cdf12b30292bb9b4ac634e
+note Save data: new Max items row sets every stock item to 99.
+sig 3045022100dff8575caae22eb4ab7dbcf94bd132b0ee8e6908334b1ab11b6182bd3023f3a802201e9e21c3197f8813400187301cc59890695bfc25c3c60ed424a37e4a0a425a19
