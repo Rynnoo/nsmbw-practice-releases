@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.25
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.25/Rynnoo-Practice-Mod-V3.2.25.zip
-size 3391592
-sha256 0c4e4e976629e6a70742275cb7f789577c3a6579efd656129256c78365226c92
-note IW timer: castle runs end the frame you touch the key; world 9 ends on the pole grab of your 8th different world 9 level; opening the HOME menu ends an IW run.
-sig 304502210080c7f0ed255ce2c8fd3ec5720edc466246cf9ddf91f66af8fcdffbddfc9b521002201e561864b1eb54017ed89dea72afcca8cebbdb492a2e16fcce71f38cd99d7a45
+version V3.2.27
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.27/Rynnoo-Practice-Mod-V3.2.27.zip
+size 3397489
+sha256 7d5b4d209fecf600c24053694834d65017d2c1a0b4bfe3c707925a6e8b8fd717
+note Boss hit frame on the info display (how many frames late a hit on a Koopaling, Kamek or Bowser Jr came, 1 = first possible frame); spin meter fills as the remote shake builds, like MGR's; top info bar moved down a little.
+sig 3046022100dbdf353ca0fdee53dc1fec30b9cc8bbd9da46ba89ae2b9b92d0ea5355e977473022100c47066a63bd156c4ba614bba00964939b03d810fe0924082910f754ef39f7597
