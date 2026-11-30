@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.28
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.28/Rynnoo-Practice-Mod-V3.2.28.zip
+version V3.2.29
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.29/Rynnoo-Practice-Mod-V3.2.29.zip
 size 3398506
-sha256 5457023c87a54f76bc09bab1ba0b49ba7331656f70cdf12b30292bb9b4ac634e
-note Save data: new Max items row sets every stock item to 99.
-sig 3045022100dff8575caae22eb4ab7dbcf94bd132b0ee8e6908334b1ab11b6182bd3023f3a802201e9e21c3197f8813400187301cc59890695bfc25c3c60ed424a37e4a0a425a19
+sha256 0ea1059b21c98dc27f185414c6003a81aa4c0f9e1586049ef681b33fb275e3ef
+note Fix: IW timers for worlds 1-3, 5 and 7 stop again on the castle key touch (broken since V3.2.25).
+sig 304502201dc5c25af8d703d15033db3642a55bed1a8265890d9cddba906f5c419445a172022100900b4dbeef46b6677d4925b0064abb91c60523ca685f1f7e1f1098af5d133bda
