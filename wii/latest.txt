@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.29
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.29/Rynnoo-Practice-Mod-V3.2.29.zip
-size 3398506
-sha256 0ea1059b21c98dc27f185414c6003a81aa4c0f9e1586049ef681b33fb275e3ef
-note Fix: IW timers for worlds 1-3, 5 and 7 stop again on the castle key touch (broken since V3.2.25).
-sig 304502201dc5c25af8d703d15033db3642a55bed1a8265890d9cddba906f5c419445a172022100900b4dbeef46b6677d4925b0064abb91c60523ca685f1f7e1f1098af5d133bda
+version V3.2.31
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.31/Rynnoo-Practice-Mod-V3.2.31.zip
+size 3403244
+sha256 896c0e701d8cdd9333592933d452677b0b2d46ec4b2c634f4310b15b95ff4816
+note Max items also updates the world map's item menu right away; channel banner and icon cloud shadow no longer cut off (reinstall the channel from the app to see it).
+sig 3044022020960ea75d9ba62ba53cd2e7807ffacc99f96af0a87bb841d068fe050299d22702207ed88e5c07da9019f3fc0f3a5f320dacde437bc9ffd5468b4d6d0de6487d7da2

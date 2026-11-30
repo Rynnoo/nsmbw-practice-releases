@@ -105,7 +105,7 @@ index 1ccfe76..b0ef937 100644
  export DEBUGGER ?=
  export RETURN_TO_MENU ?=
 diff --git a/launcher/data/banner.0.dat b/launcher/data/banner.0.dat
-index 4b1086d..b8a70a9 100644
+index 4b1086d..72ae10d 100644
 Binary files a/launcher/data/banner.0.dat and b/launcher/data/banner.0.dat differ
 diff --git a/launcher/data/fonts/font.ttf b/launcher/data/fonts/font.ttf
 index 0b9d2bf..f95a702 100644
@@ -357,11 +357,11 @@ index 0000000..278e141
 +u8* Rynnoo_Bounce(u32* size);
 diff --git a/launcher/include/rynnoo_build.h b/launcher/include/rynnoo_build.h
 new file mode 100644
-index 0000000..93aadcc
+index 0000000..a61a6ce
 --- /dev/null
 +++ b/launcher/include/rynnoo_build.h
 @@ -0,0 +1 @@
-+#define RYNNOO_LAUNCHER_BUILD "2026-11-29 01:47"
++#define RYNNOO_LAUNCHER_BUILD "2026-11-30 00:07"
 diff --git a/launcher/lib/libwiigui/input.cpp b/launcher/lib/libwiigui/input.cpp
 index 17c4f2c..a2c913c 100644
 --- a/launcher/lib/libwiigui/input.cpp
