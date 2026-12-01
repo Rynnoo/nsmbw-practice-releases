@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.31
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.31/Rynnoo-Practice-Mod-V3.2.31.zip
-size 3403244
-sha256 896c0e701d8cdd9333592933d452677b0b2d46ec4b2c634f4310b15b95ff4816
-note Max items also updates the world map's item menu right away; channel banner and icon cloud shadow no longer cut off (reinstall the channel from the app to see it).
-sig 3044022020960ea75d9ba62ba53cd2e7807ffacc99f96af0a87bb841d068fe050299d22702207ed88e5c07da9019f3fc0f3a5f320dacde437bc9ffd5468b4d6d0de6487d7da2
+version V3.2.32
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.32/Rynnoo-Practice-Mod-V3.2.32.zip
+size 3403115
+sha256 d5e963fc769fae73209933fcf2109ddf36fcefc8ac8ba8c572a491db78750009
+note Savestates keep the checkpoint as it was when saved (loading from before it removes it); Practice and Segment RTA clear the checkpoint when you exit a course.
+sig 3046022100d2833aae7638e55b96ac94a5815740d43e265426eafef4b1c4a82b5f7339cdd8022100dd0e37e1805d558420e71325178d0810e4b44a741e6a0f11c6f8e2de4623bc83
