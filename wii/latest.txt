@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.33
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.33/Rynnoo-Practice-Mod-V3.2.33.zip
+version V3.2.34
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.34/Rynnoo-Practice-Mod-V3.2.34.zip
 size 3070279
-sha256 e9b3edb02b5079808b57c48c2e3d76e2f6bf6a167bd4ea5467f0030e46992f9e
-note IL profile: boss courses' time now stops when the course timer stops (as the ILs Mod takes it), not on the last hit. HUD text is bigger, matching InfoDisplay's size.
-sig 3046022100f6e3974f83f9fa3c86a534ed73f58c6863e1bfce90fcfa3bea0229ab3b9307f9022100dd33dda678b9d936c902c6c1635a30150c6fcc8e55495a6718ceafb6f09ab25f
+sha256 5b2c302730b6d4c9e023f910f15a3fde0af9ec67dcb8e934148e853c6d4b3a3c
+note Re-release of V3.2.33 (RNG Training profile, IL boss time when the timer stops, bigger HUD text).
+sig 30450220153fbac71f5f6e32b4564cf42ea7f728ea77ff2175f146f492c9191aaea1d7aa02210089181e32c22ddcea240422ee10da36ef37e525176a51e12d2d971426f2bc1b5b
