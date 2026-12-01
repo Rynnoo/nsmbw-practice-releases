@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.34
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.34/Rynnoo-Practice-Mod-V3.2.34.zip
-size 3070279
-sha256 5b2c302730b6d4c9e023f910f15a3fde0af9ec67dcb8e934148e853c6d4b3a3c
-note Re-release of V3.2.33 (RNG Training profile, IL boss time when the timer stops, bigger HUD text).
-sig 30450220153fbac71f5f6e32b4564cf42ea7f728ea77ff2175f146f492c9191aaea1d7aa02210089181e32c22ddcea240422ee10da36ef37e525176a51e12d2d971426f2bc1b5b
+version V3.2.35
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.35/Rynnoo-Practice-Mod-V3.2.35.zip
+size 3410108
+sha256 490cbf98fa53799ab00c7f3398335fe28115f06f2855d1b1d592eb07ac5fd9b8
+note V3.2.33 and V3.2.34 were missing the code for every game disc but US rev 2, so other discs kept the old version. Now all discs get the RNG Training profile, the IL boss time fix and the bigger HUD text.
+sig 3045022100dbe924b96823a183fd1da60448e65518d6c1479dd6831a3ffeb177209f0b775302206deb83be476bea498712b1fb1a3ede3394df57fe0ff40a8032b56f1a9554f2c9
