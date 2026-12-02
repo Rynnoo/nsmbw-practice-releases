@@ -1,7 +1,10 @@
 rynnoo-update 1
-version V3.2.35
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.35/Rynnoo-Practice-Mod-V3.2.35.zip
-size 3410108
-sha256 490cbf98fa53799ab00c7f3398335fe28115f06f2855d1b1d592eb07ac5fd9b8
-note V3.2.33 and V3.2.34 were missing the code for every game disc but US rev 2, so other discs kept the old version. Now all discs get the RNG Training profile, the IL boss time fix and the bigger HUD text.
-sig 3045022100dbe924b96823a183fd1da60448e65518d6c1479dd6831a3ffeb177209f0b775302206deb83be476bea498712b1fb1a3ede3394df57fe0ff40a8032b56f1a9554f2c9
+version V3.2.37
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.37/Rynnoo-Practice-Mod-V3.2.37.zip
+size 3424413
+sha256 acfe95dd6933bddaa0f50f4bde6f494d1e6caad38d7bcfeac97e194348922818
+note Side pipe lost frames are shown but no longer added to the RTA time
+note PB timer on boss courses stops when the timer stops, like the IL time
+note Exiting a course clears its checkpoint (not in IW)
+note Data: per-course Luigi guide block toggle
+sig 30450221009eb30888c7d186a16f94d066aab9845111941ff79236024fe2b2008820f69273022016873038a1dffd2c98ed8e4e303f77165bfbc9dcfff4ea0670a8494f700310fc
