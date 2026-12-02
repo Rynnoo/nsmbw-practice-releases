@@ -1,10 +1,7 @@
 rynnoo-update 1
-version V3.2.37
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.37/Rynnoo-Practice-Mod-V3.2.37.zip
-size 3424413
-sha256 acfe95dd6933bddaa0f50f4bde6f494d1e6caad38d7bcfeac97e194348922818
-note Side pipe lost frames are shown but no longer added to the RTA time
-note PB timer on boss courses stops when the timer stops, like the IL time
-note Exiting a course clears its checkpoint (not in IW)
-note Data: per-course Luigi guide block toggle
-sig 30450221009eb30888c7d186a16f94d066aab9845111941ff79236024fe2b2008820f69273022016873038a1dffd2c98ed8e4e303f77165bfbc9dcfff4ea0670a8494f700310fc
+version V3.2.38
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.38/Rynnoo-Practice-Mod-V3.2.38.zip
+size 3408527
+sha256 a29fc966eb889d21a389312f37fee422cd49bf06d3aa58c3c682e60f302baebb
+note IL HUD now matches the original ILs Mod's sizing: World, Attempt, the precise timer and the star coins sit and scale exactly as its layout has them (4:3 and 16:9). Star coins after the goal no longer look shrunk or cut off.
+sig 30460221008a51373b06d2f183a84bc50474e5ce9996a3b78fa5505c90637fb38395f9b510022100e978421dbfee22f98ccdc023e2ace7ad2ceb6b90465844b8e541a962f715602a
