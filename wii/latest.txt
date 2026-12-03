@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.39
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.39/Rynnoo-Practice-Mod-V3.2.39.zip
-size 3410565
-sha256 238ac3fc67cf261084959f9bdcd6c59eef39e962ea883a3c62eca4964015ebc6
-note RNG Training: entering a course from the map holds the RNG; Minus + Down in that course puts it back, so every try starts from the same RNG (e.g. guide, reset, 1-1, then 1-2 over and over).
-sig 3046022100d0ce8a93ca6d7ad2b5b02afd0a7a84fcb248f9a66225ba9aeb6babb1c6729843022100b14b64f9419565cb9ac81ba3d3b6109128e9dea306662c35768e8b6badd21042
+version V3.2.41
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.41/Rynnoo-Practice-Mod-V3.2.41.zip
+size 3412078
+sha256 ea47689d7c24bdab428841567d5f1625af9405c584db77ee6246c1c61093a133
+note New Options setting: Savestate RNG. Restored (default) puts the RNG back to the save's on a load; Not restored keeps the current RNG, so each try in the same spot gets different RNG.
+sig 30460221008c6c52e98cc2fae421c969e2cfe6f95b116ed043fb4ebfd3370bba4824d5a8a2022100adb464e041b0df59555905c9403fed3c876588d6fed64ff8fc93e16f9ce58931
