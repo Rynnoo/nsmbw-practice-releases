@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.38
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.38/Rynnoo-Practice-Mod-V3.2.38.zip
-size 3408527
-sha256 a29fc966eb889d21a389312f37fee422cd49bf06d3aa58c3c682e60f302baebb
-note IL HUD now matches the original ILs Mod's sizing: World, Attempt, the precise timer and the star coins sit and scale exactly as its layout has them (4:3 and 16:9). Star coins after the goal no longer look shrunk or cut off.
-sig 30460221008a51373b06d2f183a84bc50474e5ce9996a3b78fa5505c90637fb38395f9b510022100e978421dbfee22f98ccdc023e2ace7ad2ceb6b90465844b8e541a962f715602a
+version V3.2.39
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.39/Rynnoo-Practice-Mod-V3.2.39.zip
+size 3410565
+sha256 238ac3fc67cf261084959f9bdcd6c59eef39e962ea883a3c62eca4964015ebc6
+note RNG Training: entering a course from the map holds the RNG; Minus + Down in that course puts it back, so every try starts from the same RNG (e.g. guide, reset, 1-1, then 1-2 over and over).
+sig 3046022100d0ce8a93ca6d7ad2b5b02afd0a7a84fcb248f9a66225ba9aeb6babb1c6729843022100b14b64f9419565cb9ac81ba3d3b6109128e9dea306662c35768e8b6badd21042
