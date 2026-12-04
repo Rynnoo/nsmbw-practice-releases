@@ -1,9 +1,10 @@
 rynnoo-update 1
-version V3.2.42
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.42/Rynnoo-Practice-Mod-V3.2.42.zip
-size 3421342
-sha256 58dc53ee0cbbacaf24143025841607c530ce22f92d1ecdb2c05d2b4ff66ec2c5
-note World map savestates: save and load on the map; loading in a course goes back to a newer map state
-note World map info display: position, speed, map timer and RNG
-note Segment RTA and IW timers now look like MGR's Retimer, watermark in the top right
-sig 3046022100dec3aad23ed48e5677cad9751c2f3c8be927ec92dc040f1be4e4c339c8d64a3d022100c7d1a512622294b87c8ee85ba7127fd7edb208bfa6c71fca772042f0023f5c51
+version V3.2.43
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.43/Rynnoo-Practice-Mod-V3.2.43.zip
+size 3427499
+sha256 90fa55121c256a0cd600dc1dc218b17c5cafc573c1d1fd6325bff5fd1936eefe
+note Retimer timer stays on screen through loads, black screens and the HOME menu
+note Segment RTA: start level and end level settings
+note New Retimer profile: the Retimer's full game timing (ends on 8-Castle's switch)
+note HOME menu opens again during the Super Guide movie
+sig 3046022100a51274c98094953569349eabc15aca7598484458c31fb326bdd3e2da16268ffd022100f5b6b7e7c1b7ab7a6f1ace5bb5ca36aa266d00bbd00ed363b9c5e9219f5549b3
