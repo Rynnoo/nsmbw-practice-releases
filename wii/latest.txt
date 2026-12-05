@@ -1,10 +1,8 @@
 rynnoo-update 1
-version V3.2.43
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.43/Rynnoo-Practice-Mod-V3.2.43.zip
-size 3427499
-sha256 90fa55121c256a0cd600dc1dc218b17c5cafc573c1d1fd6325bff5fd1936eefe
-note Retimer timer stays on screen through loads, black screens and the HOME menu
-note Segment RTA: start level and end level settings
-note New Retimer profile: the Retimer's full game timing (ends on 8-Castle's switch)
-note HOME menu opens again during the Super Guide movie
-sig 3046022100a51274c98094953569349eabc15aca7598484458c31fb326bdd3e2da16268ffd022100f5b6b7e7c1b7ab7a6f1ace5bb5ca36aa266d00bbd00ed363b9c5e9219f5549b3
+version V3.2.44
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.44/Rynnoo-Practice-Mod-V3.2.44.zip
+size 3428114
+sha256 5b70f3d679cddf78afef4959eb0208305e741f316fde29d1a8f441de5a3b09a3
+note World map savestates load Mario at the spot you saved, not at the level you came out of
+note World map savestates restore the RNG exactly
+sig 3045022100b5fbb2f3cb6f05007eaf240675b3a117856c7f2d87b397a265a1dcd343fef7e30220545ce4bde19faabc4ec817a2839fb130b7f231efda149248cd6570852306b8f6
