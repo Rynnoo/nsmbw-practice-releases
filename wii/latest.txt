@@ -1,8 +1,10 @@
 rynnoo-update 1
-version V3.2.44
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.44/Rynnoo-Practice-Mod-V3.2.44.zip
-size 3428114
-sha256 5b70f3d679cddf78afef4959eb0208305e741f316fde29d1a8f441de5a3b09a3
-note World map savestates load Mario at the spot you saved, not at the level you came out of
-note World map savestates restore the RNG exactly
-sig 3045022100b5fbb2f3cb6f05007eaf240675b3a117856c7f2d87b397a265a1dcd343fef7e30220545ce4bde19faabc4ec817a2839fb130b7f231efda149248cd6570852306b8f6
+version V3.2.47
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.47/Rynnoo-Practice-Mod-V3.2.47.zip
+size 3433234
+sha256 924b547ac25478b4ee9a4c4c5abfe66fecb3b85032e58c92d422534d81f60ac3
+note Fixed a crash/kick to the map when loading a savestate from the room before a pipe or door after using zone reload
+note IL profile: restarting puts you back at the entrance you entered the level from (7-C's top entrance)
+note IL profile shows the practice mod watermark; outside settings can't affect the IL and IW profiles
+note World map savestates give a confirm sound and load faster and smoother
+sig 3045022064a03ef4d9532d0a48185432fe6978bbc29708eb64b9e974f047773a57d96dc50221008a6f83da6612be1712da812ba15385a1689f231e593a554748e85aa16460a2b5
