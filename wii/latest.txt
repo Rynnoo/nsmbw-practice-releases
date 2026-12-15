@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.48
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.48/Rynnoo-Practice-Mod-V3.2.48.zip
-size 3443353
-sha256 5f9c8b59a09a0313a3c46bed3852172db954e52331086c3ac3f85cdca9588b10
-note Crash screen: if the game crashes or freezes, it now shows a blue screen with details instead of a black or frozen picture. Please send a photo of it.
-sig 3045022100c4ef68be133a9b8c4c86409c82d88e53a5ffaf553f3f52c0630f4a2171266f28022047d3ee0da3ee5392c44d792f2f43fb6077837cb3db6a845853d560e0e2a56a4c
+version V3.2.49
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.49/Rynnoo-Practice-Mod-V3.2.49.zip
+size 3446000
+sha256 fb11594dd113d0228aa6e4831e7c6d61646b032d086492b05a9610bf65a2af13
+note Fixes a freeze on a real Wii after many savestate saves and loads (black screen, no sound, no crash screen). A save could grow past its memory while the Wii's GPU was still writing, and loading it later could freeze the game. Saves are now sized after the GPU finishes, can't write past their space, and are checked before every load; a damaged one is refused with the 'can't load' sound instead of freezing.
+sig 304402201dbeaa5904af8606478603c46dbc188cc23fceb55f35ff9541c1a7737c974c03022048403bb2eff88fd0585ae7e127604b446011e2c9d81c9f78a06a4c4d043388d7
