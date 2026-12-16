@@ -1,10 +1,7 @@
 rynnoo-update 1
-version V3.2.54
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.54/Rynnoo-Practice-Mod-V3.2.54.zip
-size 3461673
-sha256 39bdb5ed6dc0979ecf91368c598cc5adc1a6bcca236f938fec9743e71f4c5983
-note Change your power-up or turn the star on/off from the menu (General tab: Power-up and Star, in a course; it happens when you close the menu).
-note New HUD setting "Game timer": the game's course timer in whole seconds instead of hundredths (Practice, Segment RTA, RNG Training).
-note Segment RTA: Start level and End level are now on the General tab. Press A to pick from the level list, or Left/Right to step through.
-note The Practice watermark in the bottom right is bigger.
-sig 30440220143c216495b4149a9b1eab497edee20e3075765501622d4d6ce7b1ae6a7d1b7a02202ab9ec327654198cc0101fcb7ffdf9059fc5feb0a0d4d704f985e9d7d3f86717
+version V3.2.55
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.55/Rynnoo-Practice-Mod-V3.2.55.zip
+size 3461746
+sha256 02146b97854d72b343e80327ab620a3ed007ce475ef75c029f92cbd0d63f5847
+note IW profile, World 9: start on any of its levels; the run ends when you beat the 8th level, in any order
+sig 3045022100d249fcbdd391ba0da57fb1353a5641bbf1a40d6c21083e54d236e0a06a833a3202205482657591f3fb46a8394203442fc77629c8625e8eb8e806250a843f0be413e8
