@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.50
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.50/Rynnoo-Practice-Mod-V3.2.50.zip
-size 3448379
-sha256 ec93c81e0278c45108db0a4e40aafc877a8691be103d5798dee01b3dd3eb4b88
-note New crash screen: when the game crashes or freezes, a text report is drawn straight onto the screen (please send a photo). The old screen used the Wii's error screen, which turned the picture black first and never showed for players. If the game is ever stuck on a black screen, hold Minus + Plus + 1 + 2 for 3 seconds to show the report. This also works any time to check that the crash screen works (the game stops; hold the power button to turn off).
-sig 304502201c94b6dba15debeb0186d993c9f7902a32af075faabbf32d90c4ca373325f21d022100ee990606f0f3c2d00778d6630b11e325d86831376c01e289cfc57d28df090b86
+version V3.2.51
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.51/Rynnoo-Practice-Mod-V3.2.51.zip
+size 3448590
+sha256 4056c72de68b7155b5ac5cbad701ae77957dc45be25f9042cc5a98253f31bc64
+note Prevent a freeze in music beat tracking while loading a savestate, reported when returning to 4-3 from another course.
+sig 304402202378f01f15187617b4379fa75413bf1c26e54f822a0dcb951b0cd3d12da2b735022066257ca29d082d3e8f2323e6fb2b2107f0257092e3a5268fc7bba5951354390c
