@@ -1,8 +1,8 @@
 rynnoo-update 1
-version V3.2.58
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.58/Rynnoo-Practice-Mod-V3.2.58.zip
-size 3462400
-sha256 637a53878cb2c23d1341d2bc4523ea408595aafadb990f5bcef204f3663a565f
-note IL profile: the practice watermark now shows at the top centre, only once the course is finished
-note Turning the star off on the world map now stops the star music and removes the star look in the item menu
-sig 30440220578b7ca3a1e120cd8b498d2714e6be46e2dd15ff31f32ce88b1a996d2818bbf402204c3e0d4e35c7bae7fbf00c9e855de81f915b2734ef62ff0e0c7fea88516d89be
+version V3.2.59
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.59/Rynnoo-Practice-Mod-V3.2.59.zip
+size 3466429
+sha256 f56286b25bb659b383f8b0bf9e40f3e80489f5ac4fa94a1fd59659b1b3a253da
+note IW and Retimer runs no longer save PBs mid-run or add to Practice bests
+note Switching to IL or IW removes a power-up or star given by the map menu
+sig 3044022028e52a9a83d61f461622ab6eabe107a077e619ef677ce7d5075d3a7f6652b82b02201cc1d6e831edf41e8704d5f8c36169844fd4d996ede96a8058c8446bc46f6225
