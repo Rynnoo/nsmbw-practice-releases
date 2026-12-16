@@ -1,7 +1,9 @@
 rynnoo-update 1
-version V3.2.51
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.51/Rynnoo-Practice-Mod-V3.2.51.zip
-size 3448590
-sha256 4056c72de68b7155b5ac5cbad701ae77957dc45be25f9042cc5a98253f31bc64
-note Prevent a freeze in music beat tracking while loading a savestate, reported when returning to 4-3 from another course.
-sig 304402202378f01f15187617b4379fa75413bf1c26e54f822a0dcb951b0cd3d12da2b735022066257ca29d082d3e8f2323e6fb2b2107f0257092e3a5268fc7bba5951354390c
+version V3.2.52
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.52/Rynnoo-Practice-Mod-V3.2.52.zip
+size 3452660
+sha256 40c1c0e1498994a44de79af0d12050cb7ce7760177b4a5c4cafa7f1617e8fd42
+note Fix a beat that could fire early and skip the next beat when making a savestate.
+note Add a backup freeze check and show crash details sooner.
+note Long savestate loads show a report while they keep trying. Please take a photo if stuck.
+sig 304502203419a3f5553fc1b9200ed76c1a3f8de7e5f4c20b2a5256cf730514329f42aeee022100a82e12484e455cc93c183efcfd31c8dcb7da4e25d3aa1e724580a2bbdcf2f2b3
