@@ -1,8 +1,8 @@
 rynnoo-update 1
-version V3.2.57
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.57/Rynnoo-Practice-Mod-V3.2.57.zip
-size 3461854
-sha256 8ae338e6ba11b831386faf45e9f07834c26268078077b22732a9a53a76ba9e50
-note Loading a savestate made while the Bowser wipe was opening into a level no longer leaves the wipe stuck on screen
-note IW profile in World 9 now starts the run on whichever level you enter first, not only 9-1
-sig 3046022100feef1ed35d47d7a6217bd221ec0111264a1a5470da61217b98656382a18d7113022100d1deac166cb1b3ba171ec5ecdcdc0e90aae5287786fa528d49f7df44ac5d760a
+version V3.2.58
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.58/Rynnoo-Practice-Mod-V3.2.58.zip
+size 3462400
+sha256 637a53878cb2c23d1341d2bc4523ea408595aafadb990f5bcef204f3663a565f
+note IL profile: the practice watermark now shows at the top centre, only once the course is finished
+note Turning the star off on the world map now stops the star music and removes the star look in the item menu
+sig 30440220578b7ca3a1e120cd8b498d2714e6be46e2dd15ff31f32ce88b1a996d2818bbf402204c3e0d4e35c7bae7fbf00c9e855de81f915b2734ef62ff0e0c7fea88516d89be
