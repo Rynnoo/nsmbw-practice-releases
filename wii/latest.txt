@@ -1,9 +1,7 @@
 rynnoo-update 1
-version V3.2.52
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.52/Rynnoo-Practice-Mod-V3.2.52.zip
-size 3452660
-sha256 40c1c0e1498994a44de79af0d12050cb7ce7760177b4a5c4cafa7f1617e8fd42
-note Fix a beat that could fire early and skip the next beat when making a savestate.
-note Add a backup freeze check and show crash details sooner.
-note Long savestate loads show a report while they keep trying. Please take a photo if stuck.
-sig 304502203419a3f5553fc1b9200ed76c1a3f8de7e5f4c20b2a5256cf730514329f42aeee022100a82e12484e455cc93c183efcfd31c8dcb7da4e25d3aa1e724580a2bbdcf2f2b3
+version V3.2.53
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.53/Rynnoo-Practice-Mod-V3.2.53.zip
+size 3455719
+sha256 31a976abc9adc03d1614d40c4c1a73d8f00b911d9b80e27af5ae4dab45152dfa
+note Fixes a crash when loading a savestate after going through a pipe in the same level (for example saving in 8-1's first room and loading in the second). The game's lighting table now comes back with the savestate, and so does its fog table, which could otherwise crash on the next pipe. If anything still crashes, please send a photo of the crash screen (hold Minus + Plus + 1 + 2 for 3 seconds if the game is stuck).
+sig 3045022041e1f08c5c059c95f45600fe05718d2a908bc09297a1c9ea2322e59cf23862b5022100dcdabb368d17fea1b12de6768a9b234d4f697a0b3823c97b0218ca70d9a3dead
