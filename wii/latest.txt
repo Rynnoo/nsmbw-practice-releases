@@ -1,8 +1,9 @@
 rynnoo-update 1
-version V3.2.60
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.60/Rynnoo-Practice-Mod-V3.2.60.zip
-size 3472425
-sha256 906629cc840a2a3ab2ddfe96a04c93b49f80708a4c786f6c45b05f08900914f7
-note Penguin: the twirl timer shows InfoDisplay's slide timer
-note A hint on the first world map shows how to open the menu
-sig 3046022100d543fd3b7ddae79786ddcf825b721e34994167ef87e28f9cb34a0253f7935d6a022100e6e7ca7b448841115a79c7d9a405cc96f6cfff42a767acd302ac38d8819170c8
+version V3.2.61
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.61/Rynnoo-Practice-Mod-V3.2.61.zip
+size 3479852
+sha256 f9b886eb85acc5b9c922ff1f1616dd48039aeef8e3362bd21460a74c9d196c68
+note Save data: each world's map enemies can be set dead or moved to any point on their path
+note Save data changes show on the map as soon as the menu closes
+note Exiting or dying in a warped-to level returns to that level on its world map
+sig 3045022100b58380eaf1049d0cfb9e707bfd009beacbe60137c4e28ac583183f30e9265d6d02201485fc6381cded39908ed7b01d0115e95b60205b301a8d6857c78afe93797d6c
