@@ -1,7 +1,8 @@
 rynnoo-update 1
-version V3.2.56
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.56/Rynnoo-Practice-Mod-V3.2.56.zip
-size 3461333
-sha256 ac4965760e09b0e6f30f5517c8fc71beda784ec4a36b8cb1cfb0e06d4060e402
-note Practice menu: Power-up and Star now show on the world map and set what you start your next level with (hidden in a level)
-sig 3045022100993c7bad71aabec1f7756dc9d6e9f12b949404a490053fa1b5c63109be23d5e202207c555755cf51324769821d3b0f2a29f4b7d1fbd786000ada7458cefba365e80a
+version V3.2.57
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.57/Rynnoo-Practice-Mod-V3.2.57.zip
+size 3461854
+sha256 8ae338e6ba11b831386faf45e9f07834c26268078077b22732a9a53a76ba9e50
+note Loading a savestate made while the Bowser wipe was opening into a level no longer leaves the wipe stuck on screen
+note IW profile in World 9 now starts the run on whichever level you enter first, not only 9-1
+sig 3046022100feef1ed35d47d7a6217bd221ec0111264a1a5470da61217b98656382a18d7113022100d1deac166cb1b3ba171ec5ecdcdc0e90aae5287786fa528d49f7df44ac5d760a
