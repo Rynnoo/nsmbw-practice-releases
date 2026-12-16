@@ -1,8 +1,8 @@
 rynnoo-update 1
-version V3.2.59
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.59/Rynnoo-Practice-Mod-V3.2.59.zip
-size 3466429
-sha256 f56286b25bb659b383f8b0bf9e40f3e80489f5ac4fa94a1fd59659b1b3a253da
-note IW and Retimer runs no longer save PBs mid-run or add to Practice bests
-note Switching to IL or IW removes a power-up or star given by the map menu
-sig 3044022028e52a9a83d61f461622ab6eabe107a077e619ef677ce7d5075d3a7f6652b82b02201cc1d6e831edf41e8704d5f8c36169844fd4d996ede96a8058c8446bc46f6225
+version V3.2.60
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.60/Rynnoo-Practice-Mod-V3.2.60.zip
+size 3472425
+sha256 906629cc840a2a3ab2ddfe96a04c93b49f80708a4c786f6c45b05f08900914f7
+note Penguin: the twirl timer shows InfoDisplay's slide timer
+note A hint on the first world map shows how to open the menu
+sig 3046022100d543fd3b7ddae79786ddcf825b721e34994167ef87e28f9cb34a0253f7935d6a022100e6e7ca7b448841115a79c7d9a405cc96f6cfff42a767acd302ac38d8819170c8
