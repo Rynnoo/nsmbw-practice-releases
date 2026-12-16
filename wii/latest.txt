@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.55
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.55/Rynnoo-Practice-Mod-V3.2.55.zip
-size 3461746
-sha256 02146b97854d72b343e80327ab620a3ed007ce475ef75c029f92cbd0d63f5847
-note IW profile, World 9: start on any of its levels; the run ends when you beat the 8th level, in any order
-sig 3045022100d249fcbdd391ba0da57fb1353a5641bbf1a40d6c21083e54d236e0a06a833a3202205482657591f3fb46a8394203442fc77629c8625e8eb8e806250a843f0be413e8
+version V3.2.56
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.56/Rynnoo-Practice-Mod-V3.2.56.zip
+size 3461333
+sha256 ac4965760e09b0e6f30f5517c8fc71beda784ec4a36b8cb1cfb0e06d4060e402
+note Practice menu: Power-up and Star now show on the world map and set what you start your next level with (hidden in a level)
+sig 3045022100993c7bad71aabec1f7756dc9d6e9f12b949404a490053fa1b5c63109be23d5e202207c555755cf51324769821d3b0f2a29f4b7d1fbd786000ada7458cefba365e80a
