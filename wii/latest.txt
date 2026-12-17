@@ -1,10 +1,8 @@
 rynnoo-update 1
-version V3.2.64
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.64/Rynnoo-Practice-Mod-V3.2.64.zip
-size 3497104
-sha256 ff62b614057cd7ff160b7a4fde5abfdf209cfaf281dcfbc7912aee9030c0a357
-note Savestates resume level and pipe fade-ins where you saved.
-note Options > Load delay adds a countdown before play resumes. Off by default, adjustable in 0.1-second steps up to 10 seconds.
-note Fixed extra enemy dances after loading and improved music sync, including Star music.
-note Fixed music going silent after rapid loads or loading a state saved as the music starts.
-sig 304402200a11fdf11c642334a4da716b5bd85173f2e4acd9623f73239fb6a2445fa5d13d02204d6726644575b69f9c3732d79863c60205037234cebdc50983026fa64e7e5c55
+version V3.2.65
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.65/Rynnoo-Practice-Mod-V3.2.65.zip
+size 3498085
+sha256 e17d824785d7c8eaa81ca7676445c8e104650ccfcf9119bda14b9279e84ed665
+note Fixed level music staying silent after loading a savestate made at the very start of a level.
+note If you save before the opening fade begins, the mod captures the first frame of the fade.
+sig 3046022100ae5ba1d4a7f854215254ab37dd47f65083c6b1f6c87e54cd0a045043fbb8cc1b022100b69316748667414c2c378e3bd6654dc355480123cf3da6acc0d66c3ffb232edd
