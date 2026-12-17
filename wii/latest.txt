@@ -1,9 +1,8 @@
 rynnoo-update 1
-version V3.2.61
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.61/Rynnoo-Practice-Mod-V3.2.61.zip
-size 3479852
-sha256 f9b886eb85acc5b9c922ff1f1616dd48039aeef8e3362bd21460a74c9d196c68
-note Save data: each world's map enemies can be set dead or moved to any point on their path
-note Save data changes show on the map as soon as the menu closes
-note Exiting or dying in a warped-to level returns to that level on its world map
-sig 3045022100b58380eaf1049d0cfb9e707bfd009beacbe60137c4e28ac583183f30e9265d6d02201485fc6381cded39908ed7b01d0115e95b60205b301a8d6857c78afe93797d6c
+version V3.2.63
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.63/Rynnoo-Practice-Mod-V3.2.63.zip
+size 3480115
+sha256 a35c8060875e82fcd57788f543f8c71692881fad97016b9e07ae1591f9ed44df
+note Twirl Timer now shows the actual twirl cooldown.
+note Fixed a savestate bug that could cause crashes in 4-5 by keeping visual effects after their memory was freed.
+sig 3045022015e788d83300de3aa2a37c0d74daedc138d457ab365307ac7cab76d5041a65ab022100b1d88e72f57dcaafc9190ec810f80be7ea9eff757d764ea74a72d41dc55af16f
