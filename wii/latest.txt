@@ -1,8 +1,7 @@
 rynnoo-update 1
-version V3.2.65
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.65/Rynnoo-Practice-Mod-V3.2.65.zip
-size 3498085
-sha256 e17d824785d7c8eaa81ca7676445c8e104650ccfcf9119bda14b9279e84ed665
-note Fixed level music staying silent after loading a savestate made at the very start of a level.
-note If you save before the opening fade begins, the mod captures the first frame of the fade.
-sig 3046022100ae5ba1d4a7f854215254ab37dd47f65083c6b1f6c87e54cd0a045043fbb8cc1b022100b69316748667414c2c378e3bd6654dc355480123cf3da6acc0d66c3ffb232edd
+version V3.2.67
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.67/Rynnoo-Practice-Mod-V3.2.67.zip
+size 3498084
+sha256 b7fc2458ba1571ba30edca29a9625b4df21f2569a3461ccf4fd840ea39ee3653
+note SpeedX and SpeedY now match InfoDisplay, including on conveyors and moving platforms
+sig 3045022100f7925ede3f7b9363e358183fb163c05e7c071084f32bd9069897eccf07b44dc1022071585b9668ecd63ba92cfa670833e0f910debc8c0e319974c89e45a1b684b42f
