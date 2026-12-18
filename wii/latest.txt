@@ -1,7 +1,7 @@
 rynnoo-update 1
-version V3.2.67
-url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.67/Rynnoo-Practice-Mod-V3.2.67.zip
-size 3498084
-sha256 b7fc2458ba1571ba30edca29a9625b4df21f2569a3461ccf4fd840ea39ee3653
-note SpeedX and SpeedY now match InfoDisplay, including on conveyors and moving platforms
-sig 3045022100f7925ede3f7b9363e358183fb163c05e7c071084f32bd9069897eccf07b44dc1022071585b9668ecd63ba92cfa670833e0f910debc8c0e319974c89e45a1b684b42f
+version V3.2.68
+url https://github.com/Rynnoo/nsmbw-practice-releases/releases/download/V3.2.68/Rynnoo-Practice-Mod-V3.2.68.zip
+size 3499867
+sha256 b6d3e27306423a9f1299f00c169544a652d1ef97ba4878d7be33860d82f76f0d
+note Fixed a crash (and invisible Mario) going to the world map with a savestate: a savestate too big for the map's memory is now cleared, with a message
+sig 30450220140a1c946eccc276407809757fcb2af7aee54fcd3d24addf536755b9786c6c64022100b733f71d2208a10f2580aef11b3139008dca5ff750c375f7dd60564e137bcec9
